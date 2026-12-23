@@ -146,9 +146,11 @@ export default function ExchangeRate({ config, theme }: WidgetComponentProps) {
   return (
     <div
       ref={containerRef}
+      data-widget-frame=""
       className="relative w-full h-full overflow-hidden flex items-center justify-center"
     >
       <div
+        data-widget-frame=""
         style={{
           width: '100%',
           height: '100%',

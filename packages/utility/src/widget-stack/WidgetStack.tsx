@@ -49,6 +49,7 @@ function RenderedChild({
   }
   return (
     <div
+      data-widget-frame=""
       className="w-full h-full"
       style={{ pointerEvents: isActive ? 'auto' : 'none' }}
     >
@@ -230,7 +231,7 @@ function FadeMode({
   progress: number;
 }) {
   return (
-    <div className="relative w-full h-full rounded-2xl overflow-hidden">
+    <div data-widget-frame="" className="relative w-full h-full rounded-2xl overflow-hidden">
       {items.map((child, i) => {
         const isActive = i === activeIndex;
         const wasActive = i === previousActiveIndex;
