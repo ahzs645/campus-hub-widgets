@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { WidgetComponentProps, DarkContainer } from '@firstform/campus-hub-widget-sdk';
 import { useAdaptiveFitScale } from '@firstform/campus-hub-widget-sdk';
 
@@ -48,16 +48,36 @@ export default function Kaomoji({ config: rawConfig, theme }: WidgetComponentPro
   const innerHeight = Math.max(resolvedHeight - padY * 2, 80);
   const current = KAOMOJI[index];
   const faceLength = Math.max(Array.from(current.face.replace(/\s+/g, '')).length, 4);
+  // The faces mix half- and full-width glyphs from fallback fonts, so their width
+  // has to be measured. The estimate only stands in until there is a layout.
+  const faceRef = useRef<HTMLSpanElement>(null);
+  const [measured, setMeasured] = useState<{ face: string; widthPerPx: number } | null>(null);
+  const widthPerPx = measured?.face === current.face ? measured.widthPerPx : faceLength * 0.48;
   const faceFontSize = clamp(
-    Math.min(
-      innerWidth / Math.max(faceLength * 0.48, 2.5),
-      innerHeight * 0.46,
-    ),
-    18,
+    Math.min(innerWidth / Math.max(widthPerPx, 2.5), innerHeight * 0.46),
+    12,
     220,
   );
   const moodFontSize = clamp(Math.min(faceFontSize * 0.24, innerHeight * 0.1), 9, 48);
   const gap = clamp(resolvedHeight * 0.04, 6, 12);
+
+  useLayoutEffect(() => {
+    let cancelled = false;
+    const measure = () => {
+      const el = faceRef.current;
+      if (cancelled || !el) return;
+      const size = el.style.fontSize;
+      el.style.fontSize = '100px';
+      const width = el.offsetWidth;
+      el.style.fontSize = size;
+      if (width > 0) setMeasured({ face: current.face, widthPerPx: width / 100 });
+    };
+    measure();
+    void document.fonts?.ready.then(measure);
+    return () => {
+      cancelled = true;
+    };
+  }, [current.face]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -92,7 +112,7 @@ export default function Kaomoji({ config: rawConfig, theme }: WidgetComponentPro
             maxWidth: innerWidth,
           }}
         >
-          {current.face}
+          <span ref={faceRef}>{current.face}</span>
         </div>
         <div
           className="transition-opacity duration-500"

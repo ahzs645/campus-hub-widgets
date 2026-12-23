@@ -380,12 +380,13 @@ export default function Clock({ config, theme }: WidgetComponentProps) {
               const lineCount = Math.max(lines.length, 1);
               const longestLine = Math.max(...lines.map((line) => line.length), 6);
               const availableHeight = resolvedHeight - clamp(resolvedHeight * 0.1, 8, 16) * 2;
-              const primaryFontSize = clamp(
-                Math.min(resolvedWidth / Math.max(3.8, longestLine * 0.56), availableHeight / (lineCount > 1 ? 1.8 : 1.15)),
-                16,
-                56,
-              );
-              const secondaryFontSize = clamp(primaryFontSize * 0.52, 12, 28);
+              const availableWidth = resolvedWidth - clamp(resolvedWidth * 0.06, 12, 22) * 2;
+              const primaryFontSize = Math.max(16, Math.min(
+                resolvedWidth / Math.max(3.8, longestLine * 0.56),
+                availableWidth / (longestLine * 0.62),
+                availableHeight / Math.max(lineCount > 1 ? 1.8 : 1.15, 1.1 + (lineCount - 1) * 0.55),
+              ));
+              const secondaryFontSize = Math.max(12, primaryFontSize * 0.52);
 
               return lines.map((line, i) => (
               <div
@@ -406,23 +407,24 @@ export default function Clock({ config, theme }: WidgetComponentProps) {
           (() => {
             const digitalTime = formatDigitalTime(time, showSeconds, format24h);
             const showDayPeriod = Boolean(digitalTime.dayPeriod) && !format24h;
+            const innerHeight = resolvedHeight - clamp(resolvedHeight * 0.1, 8, 16) * 2;
             const availableHeight =
-              resolvedHeight
-              - clamp(resolvedHeight * 0.1, 8, 16) * 2
-              - (showDate ? clamp(resolvedHeight * 0.2, 14, 24) : 0);
-            const timeFontSize = clamp(
-              Math.min(
-                resolvedWidth / (showSeconds ? (showDayPeriod ? 7.2 : 6.1) : (showDayPeriod ? 5.8 : 4.9)),
-                availableHeight * (showDayPeriod ? 0.95 : 1.05),
-              ),
-              20,
-              72,
-            );
-            const dayPeriodFontSize = clamp(timeFontSize * 0.42, 11, 28);
+              innerHeight - (showDate ? clamp(resolvedHeight * 0.2, 14, Math.max(24, innerHeight * 0.26)) : 0);
+            const timeFontSize = Math.max(20, Math.min(
+              resolvedWidth / (showSeconds ? (showDayPeriod ? 7.2 : 6.1) : (showDayPeriod ? 5.8 : 4.9)),
+              availableHeight * (showDayPeriod ? 0.95 : 1.05),
+            ));
+            // AM/PM and the date keep their share of the time's size as the tile grows.
+            const dayPeriodFontSize = clamp(timeFontSize * 0.42, 11, Math.max(28, timeFontSize * 0.39));
             const dateFontSize = clamp(
-              Math.min(resolvedWidth * 0.07, resolvedHeight * 0.18),
+              Math.min(
+                resolvedWidth * 0.07,
+                resolvedHeight * 0.18,
+                // Keeps the date on one line in the monospaced clock face.
+                (resolvedWidth - clamp(resolvedWidth * 0.06, 12, 22) * 2) / (dateText.length * 0.66),
+              ),
               10,
-              20,
+              Math.max(20, timeFontSize * 0.28),
             );
 
             return (

@@ -36,7 +36,7 @@ export default function QRCodeWidget({ config, theme }: WidgetComponentProps) {
       errorCorrectionLevel: errorCorrection,
       color: { dark: fgColor, light: bgColor },
       margin: 2,
-      width: 512,
+      width: 1024,
     })
       .then(setDataUrl)
       .catch(() => setDataUrl(null));
@@ -61,13 +61,13 @@ export default function QRCodeWidget({ config, theme }: WidgetComponentProps) {
         <img
           src={dataUrl}
           alt={label || 'QR Code'}
-          className="max-w-full max-h-full rounded-lg"
+          className="min-h-0 max-w-full flex-1 rounded-lg"
           style={{ objectFit: 'contain' }}
         />
       )}
       {label && (
         <span
-          className="mt-2 text-sm font-medium truncate max-w-full"
+          className="mt-2 shrink-0 text-sm font-medium truncate max-w-full"
           style={{ color: theme.accent }}
         >
           {label}

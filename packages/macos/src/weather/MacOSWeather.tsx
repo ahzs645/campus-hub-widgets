@@ -280,20 +280,6 @@ export default function MacOSWeather({ config }: WidgetComponentProps) {
         className="relative z-[1] flex flex-1 px-3 py-3"
         style={{ background: gradient }}
       >
-        {useSampleData && (
-          <span
-            className="pointer-events-none absolute right-2 top-2 z-[2] rounded-full px-2 py-0.5 font-semibold uppercase"
-            style={{
-              fontSize: 9,
-              letterSpacing: '0.06em',
-              color: '#FFF',
-              background: 'rgba(0,0,0,0.3)',
-              fontFamily: MACOS_UI_FONT,
-            }}
-          >
-            Demo
-          </span>
-        )}
         {loading ? (
           <div
             className="flex w-full items-center justify-center rounded-[inherit]"
@@ -345,6 +331,20 @@ export default function MacOSWeather({ config }: WidgetComponentProps) {
               >
                 L: {Math.round(data.daily.temperature_2m_min[0])}°
               </div>
+              {useSampleData && (
+                <span
+                  className="mt-1 self-start rounded-full px-2 py-0.5 font-semibold uppercase"
+                  style={{
+                    fontSize: 9,
+                    letterSpacing: '0.06em',
+                    color: '#FFF',
+                    background: 'rgba(0,0,0,0.3)',
+                    fontFamily: MACOS_UI_FONT,
+                  }}
+                >
+                  Demo
+                </span>
+              )}
             </div>
 
             <div className="flex shrink-0 items-center" style={{ marginTop: -8 }}>

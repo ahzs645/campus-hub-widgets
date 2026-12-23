@@ -4,7 +4,7 @@ import { WidgetComponentProps, useWidgetPreview } from '@firstform/campus-hub-wi
 import { buildCacheKey, fetchJsonWithCache, fetchTextWithCache } from '@firstform/campus-hub-widget-sdk';
 import { parseRss } from '@firstform/campus-hub-widget-sdk';
 import { useEventsState, buildProxyUrl, type CalendarEvent } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, readableText } from '@firstform/campus-hub-widgets-shared';
 import { PulsingDot } from '@firstform/campus-hub-widget-sdk';
 
 interface TickerItem {
@@ -543,6 +543,10 @@ export default function NewsTicker({ config, theme }: WidgetComponentProps) {
 
   const renderScale = Math.max(0.01, fitScale * userScale);
 
+  // Primary and accent are each other's text colour here; a theme may pick two that do not contrast.
+  const onAccent = readableText(theme.accent, theme.primary);
+  const onPrimary = readableText(theme.primary, theme.accent);
+
   const renderAnnouncementSegment = (segment: 'primary' | 'duplicate') => (
     <div
       className="flex h-full shrink-0 items-center py-4 pl-48"
@@ -552,14 +556,14 @@ export default function NewsTicker({ config, theme }: WidgetComponentProps) {
         <div key={`${segment}-${item.id}`} className="inline-flex items-center mx-10">
           <span
             className="px-4 py-1.5 rounded-full text-sm font-bold uppercase mr-4 tracking-wide"
-            style={{ backgroundColor: theme.primary, color: theme.accent }}
+            style={{ backgroundColor: theme.primary, color: onPrimary }}
           >
             {item.label}
           </span>
-          <span className="font-semibold text-xl" style={{ color: theme.primary }}>
+          <span className="font-semibold text-xl" style={{ color: onAccent }}>
             {item.text}
           </span>
-          <span className="mx-10 text-3xl" style={{ color: `${theme.primary}50` }}>
+          <span className="mx-10 text-3xl" style={{ color: `${onAccent}50` }}>
             &bull;
           </span>
         </div>
@@ -579,7 +583,7 @@ export default function NewsTicker({ config, theme }: WidgetComponentProps) {
               className="px-3 py-1.5 rounded-lg text-sm font-bold tracking-wide whitespace-nowrap"
               style={{
                 backgroundColor: theme.primary,
-                color: theme.accent,
+                color: onPrimary,
               }}
             >
               {event.time}
@@ -594,19 +598,19 @@ export default function NewsTicker({ config, theme }: WidgetComponentProps) {
           />
           <span
             className="font-semibold text-xl whitespace-nowrap"
-            style={{ color: theme.primary }}
+            style={{ color: onAccent }}
           >
             {event.title}
           </span>
           {event.date && (
             <span
               className="text-sm opacity-60 whitespace-nowrap"
-              style={{ color: theme.primary }}
+              style={{ color: onAccent }}
             >
               {event.date}
             </span>
           )}
-          <span className="mx-6 text-3xl" style={{ color: `${theme.primary}50` }}>
+          <span className="mx-6 text-3xl" style={{ color: `${onAccent}50` }}>
             &bull;
           </span>
         </div>
@@ -632,7 +636,7 @@ export default function NewsTicker({ config, theme }: WidgetComponentProps) {
         {/* Label */}
         <div
           className="absolute left-0 top-0 bottom-0 z-10 flex items-center px-8 font-bold text-lg uppercase tracking-widest"
-          style={{ backgroundColor: theme.primary, color: theme.accent }}
+          style={{ backgroundColor: theme.primary, color: onPrimary }}
         >
           <PulsingDot theme={theme} className="mr-3" />
           {label}
@@ -644,7 +648,7 @@ export default function NewsTicker({ config, theme }: WidgetComponentProps) {
             {eventsUnavailable || announcementsError ? (
               <SourceUnavailable label={isEventsMode ? 'Events' : 'Announcements'} detail={isEventsMode ? eventsError : announcementsError} compact />
             ) : (
-              <span className="font-semibold text-xl opacity-60" style={{ color: theme.primary }}>
+              <span className="font-semibold text-xl opacity-60" style={{ color: onAccent }}>
                 {isEventsMode ? 'Loading events…' : 'Loading announcements…'}
               </span>
             )}
@@ -667,7 +671,7 @@ export default function NewsTicker({ config, theme }: WidgetComponentProps) {
         {(showEventsDemo || (!isEventsMode && announcementsDemo)) && (
           <div
             className="absolute right-3 top-1/2 -translate-y-1/2 z-10 px-3 py-1 rounded-full text-xs font-semibold"
-            style={{ backgroundColor: theme.primary, color: theme.accent }}
+            style={{ backgroundColor: theme.primary, color: onPrimary }}
           >
             Demo
           </div>

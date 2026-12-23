@@ -3,3 +3,4 @@
 export { default as SourceUnavailable, type SourceUnavailableProps } from './SourceUnavailable';
 
 export { createDemoImage, DemoBadge } from './demo';
+export { contrastRatio, readableText } from './contrast';

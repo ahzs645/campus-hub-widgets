@@ -368,6 +368,8 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
   const regularStats = statItems.slice(0, expandedMode || frameWidth > 430 ? 3 : 2);
   const showCompactGlyphTile = frameWidth > 320 && frameHeight > 175;
   const showCompactStats = showLucky && frameHeight > 166;
+  // Below this the summary and two-line stats do not both fit, so each stat takes one line.
+  const inlineCompactStats = frameHeight < 320;
   const showRegularCueCard = frameHeight > 220 && frameWidth > 380;
   const showRegularTraitsRow = showTraits && frameHeight > 228;
   const showRegularStatsPanel = showLucky && frameHeight > 176;
@@ -457,7 +459,7 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
                         letterSpacing: '-0.04em',
                         marginTop: showTitleLabel ? 4 : 0,
                         color: headlineColor,
-                        lineHeight: 1,
+                        lineHeight: 1.2,
                       }}
                     >
                       {meta.sign}
@@ -548,12 +550,12 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
                       letterSpacing: '-0.04em',
                       marginTop: 6,
                       color: headlineColor,
-                      lineHeight: 1,
+                      lineHeight: 1.2,
                     }}
                   >
                     {meta.sign}
                   </div>
-                  <div className="truncate" style={{ fontSize: metaSize, color: mutedColor, marginTop: 5 }}>
+                  <div className="truncate" style={{ fontSize: metaSize, color: mutedColor, marginTop: 1 }}>
                     {showDate ? `${meta.dates} | ${dateLabel}` : meta.dates}
                   </div>
                 </div>
@@ -569,13 +571,14 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
                 </div>
               </div>
 
-              <div className="mt-3 flex flex-1 min-h-0 flex-col" style={{ gap: sectionGap }}>
-                <div className="flex min-h-0 items-stretch gap-3">
+              <div className={`${inlineCompactStats ? 'mt-2' : 'mt-3'} flex flex-1 min-h-0 flex-col`} style={{ gap: inlineCompactStats ? 8 : sectionGap }}>
+                <div className="flex shrink-0 items-stretch gap-3">
                   {showCompactGlyphTile && (
                     <div
                       className="flex shrink-0 items-center justify-center rounded-[16px]"
                       style={{
                         width: clamp(frameHeight * 0.34, 52, 70),
+                        minHeight: cueGlyphSize + 10,
                         background: `linear-gradient(180deg, ${accentSurface}, ${mixColors(theme.background, '#000000', 0.08)})`,
                         border: `1px solid ${accentBorder}`,
                         boxShadow: `0 0 22px ${emblemGlow}`,
@@ -589,11 +592,11 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
                   )}
 
                   <div
-                    className="min-w-0 flex-1 rounded-[16px]"
+                    className="flex min-w-0 flex-1 items-center rounded-[16px]"
                     style={{
                       background: surfaceColor,
                       border: `1px solid ${surfaceBorder}`,
-                      padding: `${clamp(frameHeight * 0.06, 10, 13)}px ${clamp(frameWidth * 0.04, 12, 15)}px`,
+                      padding: `${inlineCompactStats ? 8 : clamp(frameHeight * 0.06, 10, 13)}px ${clamp(frameWidth * 0.04, 12, 15)}px`,
                     }}
                   >
                     <div
@@ -618,13 +621,14 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
                     style={{
                       background: surfaceColor,
                       border: `1px solid ${surfaceBorder}`,
-                      padding: clamp(frameWidth * 0.028, 9, 12),
+                      padding: inlineCompactStats ? '6px 12px' : clamp(frameWidth * 0.028, 9, 12),
                       gridTemplateColumns: `repeat(${compactStats.length}, minmax(0, 1fr))`,
                     }}
                   >
                     {compactStats.map((item) => (
-                      <div key={item.label}>
+                      <div key={item.label} className={inlineCompactStats ? 'flex min-w-0 items-baseline gap-2' : undefined}>
                         <div
+                          className="shrink-0"
                           style={{
                             fontSize: statLabelSize,
                             color: subtleColor,
@@ -637,9 +641,9 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
                         <div
                           className="truncate"
                           style={{
-                            fontSize: statValueSize,
+                            fontSize: inlineCompactStats ? cueTextSize : statValueSize,
                             fontWeight: 700,
-                            marginTop: 4,
+                            marginTop: inlineCompactStats ? 0 : 4,
                             color: headlineColor,
                           }}
                         >
@@ -674,12 +678,12 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
                       letterSpacing: '-0.04em',
                       marginTop: 6,
                       color: headlineColor,
-                      lineHeight: 1,
+                      lineHeight: 1.2,
                     }}
                   >
                     {meta.sign}
                   </div>
-                  <div className="truncate" style={{ fontSize: metaSize, color: mutedColor, marginTop: 5 }}>
+                  <div className="truncate" style={{ fontSize: metaSize, color: mutedColor, marginTop: 1 }}>
                     {showDate ? `${meta.dates} | ${dateLabel}` : meta.dates}
                   </div>
                 </div>

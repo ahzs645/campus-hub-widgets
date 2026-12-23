@@ -2,7 +2,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { WidgetComponentProps, Skeleton, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
 import { useFitScale } from '@firstform/campus-hub-widget-sdk';
-import { DemoBadge } from '@firstform/campus-hub-widgets-shared';
 
 interface ExchangeRateConfig {
   apiUrl?: string;
@@ -176,7 +175,6 @@ export default function ExchangeRate({ config, theme }: WidgetComponentProps) {
       ref={containerRef}
       className="relative w-full h-full overflow-hidden flex items-center justify-center"
     >
-      {isDemo && <DemoBadge />}
       <div
         style={{
           width: '100%',
@@ -228,6 +226,14 @@ export default function ExchangeRate({ config, theme }: WidgetComponentProps) {
             >
               Exchange
             </span>
+            {isDemo && (
+              <span
+                className="ml-auto rounded-full bg-white/10 px-2"
+                style={{ color: mutedColor, fontSize: headerSize, fontWeight: 600, lineHeight: 1.3 }}
+              >
+                Demo
+              </span>
+            )}
           </div>
 
           {error && !rates ? (

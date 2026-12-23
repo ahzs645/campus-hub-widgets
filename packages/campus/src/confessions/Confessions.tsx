@@ -231,8 +231,11 @@ export default function Confessions({ config, theme }: WidgetComponentProps) {
         }
       }
 
-      const next = Number(low.toFixed(1));
-      setTextSizePx((prev) => (Math.abs(prev - next) > 0.1 ? next : prev));
+      // The search leaves the last size it tried on the element, and React only
+      // rewrites the style when the state changes, so put the chosen size back.
+      const next = Math.floor(low * 10) / 10;
+      paragraph.style.fontSize = `${next}px`;
+      setTextSizePx(next);
     };
 
     fitText();

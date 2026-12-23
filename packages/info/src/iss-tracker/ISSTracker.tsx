@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback, useId } from 'react';
 import { WidgetComponentProps, DarkContainer, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
 import { useAdaptiveFitScale } from '@firstform/campus-hub-widget-sdk';
-import { DemoBadge } from '@firstform/campus-hub-widgets-shared';
+import { DemoBadge, readableText } from '@firstform/campus-hub-widgets-shared';
 
 const FETCH_TIMEOUT_MS = 15_000;
 
@@ -111,7 +111,7 @@ export default function ISSTracker({ config, theme }: WidgetComponentProps) {
   const globeBorderColor = `${theme.primary}80`;
   const globeGlowColor = `${theme.accent}44`;
   const coordinateColor = theme.accent;
-  const speedColor = `${theme.primary}dd`;
+  const speedColor = `${readableText(theme.background)}bf`;
   const statusColor = `${theme.accent}99`;
   const markerColor = theme.accent;
   const markerBorderColor = theme.background;

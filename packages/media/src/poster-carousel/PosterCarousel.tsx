@@ -203,7 +203,7 @@ export default function PosterCarousel({ config, theme }: WidgetComponentProps) 
   // live → last-good posters from the configured source; unavailable → the
   // configured source failed with nothing good to show.
   const posters: Poster[] = dataSource === 'default'
-    ? (manualPosters && manualPosters.length > 0 ? manualPosters : DEFAULT_POSTERS)
+    ? (manualPosters && manualPosters.length > 0 ? normalizePosters(manualPosters) : DEFAULT_POSTERS)
     : live?.key === sourceKey ? live.posters : [];
   const isUnavailable = dataSource !== 'default' && posters.length === 0 && error !== null;
 
