@@ -1,6 +1,5 @@
 'use client';
-import { DemoBadge } from '@firstform/campus-hub-widgets-shared';
-import { useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
+import { useFitScale, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
 
 import { useEffect, useMemo, useState } from 'react';
 import { buildCacheKey, fetchJsonWithCache, type WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
@@ -51,6 +50,24 @@ function normalizeSymbols(value?: string) {
     .map((symbol) => symbol.trim().toUpperCase())
     .filter(Boolean)
     .slice(0, 8);
+}
+
+/** Draws at the size of its box, so the line keeps its weight at every tile size. */
+function PriceChart({ values }: { values: number[] }) {
+  const { containerRef, containerWidth, containerHeight } = useFitScale(320, 120);
+  return (
+    <div ref={containerRef} className="relative h-full w-full">
+      <Sparkline
+        values={values}
+        width={containerWidth || 320}
+        height={containerHeight || 120}
+        color="#FFFFFF"
+        fill
+        strokeWidth={2}
+        style={{ position: 'absolute', inset: 0 }}
+      />
+    </div>
+  );
 }
 
 export default function MacOSStocks({ config }: WidgetComponentProps) {
@@ -144,7 +161,6 @@ export default function MacOSStocks({ config }: WidgetComponentProps) {
           '0 8px 24px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.14)',
       }}
     >
-      {isDemo && <DemoBadge />}
       {error ? (
         <div className="flex h-full min-h-0 items-center justify-center px-4 text-center text-[12px] text-white/55">
           {error}
@@ -242,16 +258,9 @@ export default function MacOSStocks({ config }: WidgetComponentProps) {
               ))}
             </div>
 
-            <div className="flex flex-1 items-end justify-center">
+            <div className="flex min-h-0 flex-1 items-end justify-center">
               {data && data.chart.length > 1 ? (
-                <Sparkline
-                  values={data.chart.map((point) => point.close)}
-                  width={320}
-                  height={120}
-                  color="#FFFFFF"
-                  fill
-                  className="h-28 w-full"
-                />
+                <PriceChart values={data.chart.map((point) => point.close)} />
               ) : data ? (
                 <div className="flex h-28 items-center justify-center text-sm text-white/35">
                   History unavailable
@@ -271,7 +280,11 @@ export default function MacOSStocks({ config }: WidgetComponentProps) {
                 letterSpacing: '0.02em',
               }}
             >
-              Delayed
+              {isDemo ? (
+                <span className="rounded-full bg-white/10 px-2 py-0.5 text-white/60">Demo</span>
+              ) : (
+                'Delayed'
+              )}
             </div>
           </div>
         </>

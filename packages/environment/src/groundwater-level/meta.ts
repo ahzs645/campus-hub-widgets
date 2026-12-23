@@ -30,7 +30,7 @@ export default defineWidget({
       apiUrl: '',
       locationId: '',
       datasetId: '',
-      displayMode: 'current',
+      displayMode: 'history',
       refreshInterval: 30,
       useCorsProxy: true,
     },

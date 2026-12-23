@@ -110,6 +110,27 @@ function rangeLabel(range: StockQuotesConfig['range']): string {
   }
 }
 
+const DESIGN_W = 420;
+const DESIGN_H = 320;
+
+/** Draws at the size of its box, so the line reaches both edges of the card. */
+function PriceChart({ values, color, fill }: { values: number[]; color: string; fill: string }) {
+  const { containerRef, containerWidth, containerHeight } = useFitScale(220, 96);
+  return (
+    <div ref={containerRef} className="relative h-full w-full">
+      <Sparkline
+        values={values}
+        width={containerWidth || 220}
+        height={containerHeight || 96}
+        color={color}
+        fill={fill}
+        strokeWidth={3}
+        style={{ position: 'absolute', inset: 0 }}
+      />
+    </div>
+  );
+}
+
 export default function StockQuotes({ config, theme }: WidgetComponentProps) {
   const stockConfig = config as StockQuotesConfig | undefined;
   const preview = useWidgetPreview();
@@ -126,7 +147,10 @@ export default function StockQuotes({ config, theme }: WidgetComponentProps) {
   const showChange = stockConfig?.showChange ?? true;
   const showNames = stockConfig?.showNames ?? true;
 
-  const { containerRef, scale } = useFitScale(420, 320);
+  const { containerRef, scale, containerWidth, containerHeight } = useFitScale(DESIGN_W, DESIGN_H);
+  // The type scales to fit; the layout then takes the whole tile, whatever its shape.
+  const layoutWidth = containerWidth ? containerWidth / scale : DESIGN_W;
+  const layoutHeight = containerHeight ? containerHeight / scale : DESIGN_H;
   // Demo only when no usable symbol is configured; the quotes then come
   // from sample data with a visible badge. Configured symbols never fall
   // back to sample prices.
@@ -225,8 +249,8 @@ export default function StockQuotes({ config, theme }: WidgetComponentProps) {
     <DarkContainer ref={containerRef} bg={theme.background}>
       <div
         style={{
-          width: 420,
-          height: 320,
+          width: layoutWidth,
+          height: layoutHeight,
           transform: `scale(${scale})`,
           transformOrigin: 'top left',
           padding: 18,
@@ -314,15 +338,7 @@ export default function StockQuotes({ config, theme }: WidgetComponentProps) {
 
               <div className="mt-3 min-h-0 flex-1 overflow-hidden">
                 {showChart ? (
-                  <Sparkline
-                    values={chart.map((point) => point.close)}
-                    width={220}
-                    height={96}
-                    color={trendColor}
-                    fill={trendFill}
-                    strokeWidth={3}
-                    className="h-full w-full"
-                  />
+                  <PriceChart values={chart.map((point) => point.close)} color={trendColor} fill={trendFill} />
                 ) : (
                   <div
                     className="flex h-full items-center justify-center rounded-[16px]"

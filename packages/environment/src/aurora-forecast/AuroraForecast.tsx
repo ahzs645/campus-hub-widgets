@@ -246,12 +246,29 @@ export default function AuroraForecast({
       >
         {/* Header */}
         <div
-          className={`text-sm font-medium opacity-70 mb-1 tracking-wide uppercase ${
-            !isLandscape ? 'text-center' : ''
+          className={`mb-1 flex w-full items-baseline gap-3 ${
+            isLandscape ? 'justify-between' : 'flex-col items-center gap-0'
           }`}
-          style={{ color: '#34d399' }}
         >
-          Aurora Forecast
+          <div
+            className="flex-shrink-0 text-sm font-medium opacity-70 tracking-wide uppercase"
+            style={{ color: '#34d399' }}
+          >
+            Aurora Forecast
+          </div>
+          {isDemo ? (
+            <span className="text-xs px-2 rounded-full bg-white/10 text-white/50">Demo</span>
+          ) : error ? (
+            <div className="min-w-0 truncate text-xs text-red-400">{error}</div>
+          ) : lastUpdated ? (
+            <div className="text-xs text-white/30">
+              NOAA SWPC &bull;{' '}
+              {lastUpdated.toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+              })}
+            </div>
+          ) : null}
         </div>
 
         {/* Main Kp display */}
@@ -326,7 +343,7 @@ export default function AuroraForecast({
           </div>
           <Timeline
             width={DW - 48}
-            height={90}
+            height={isLandscape ? 66 : 88}
             label={`Planetary K index, ${data.forecast.length} three-hour periods, highest ${maxForecastKp}`}
             rows={kpRows}
             series={KP_SERIES}
@@ -337,25 +354,6 @@ export default function AuroraForecast({
             axisStyle={KP_TYPE}
             interactive={false}
           />
-        </div>
-
-        {/* Footer */}
-        <div className="flex items-center justify-between mt-2">
-          {error && (
-            <div className="text-xs text-red-400 truncate">{error}</div>
-          )}
-          {lastUpdated && !error && (
-            <div className="text-xs text-white/30">
-              NOAA SWPC &bull;{' '}
-              {lastUpdated.toLocaleTimeString([], {
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </div>
-          )}
-          {isDemo && (
-            <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/50">Demo</span>
-          )}
         </div>
       </div>
     </div>

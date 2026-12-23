@@ -53,7 +53,7 @@ const buildMockData = (locationId: string): GwData => {
     unit: 'm',
     timestamp: new Date(now).toISOString(),
     history: Array.from({ length: 24 }, (_, i) => ({
-      time: new Date(now - (23 - i) * 3600000).toISOString(),
+      time: new Date(now - (23 - i) * (7 * 86_400_000 / 23)).toISOString(),
       value: 35.0 + Math.sin(i / 4) * 0.3 + ((i * 7) % 5) * 0.01,
     })),
   };
@@ -74,7 +74,7 @@ export default function GroundwaterLevel({
   const datasetId = String(cfg?.datasetId ?? cfg?.dataSet ?? '').trim();
   const legacySource = cfg?.apiUrl === undefined && Boolean(cfg?.locationId?.trim() || datasetId);
   const apiUrl = cfg?.apiUrl?.trim() || (legacySource ? LEGACY_DATASET_URL : '');
-  const displayMode = cfg?.displayMode ?? 'current';
+  const displayMode = cfg?.displayMode ?? 'history';
   const refreshInterval = cfg?.refreshInterval ?? 30;
   const useCorsProxy = cfg?.useCorsProxy ?? true;
 
@@ -207,6 +207,16 @@ export default function GroundwaterLevel({
 
   const showHistory = displayMode === 'history' && historyValues.length >= 2;
 
+  // A level in metres has no natural full mark. The bar places it between the
+  // lowest and highest recent readings, and is left out when there is no such range.
+  const rangeValues = data.currentLevel != null ? [...historyValues, data.currentLevel] : [];
+  const rangeLow = Math.min(...rangeValues);
+  const rangeHigh = Math.max(...rangeValues);
+  const levelPercent =
+    data.currentLevel != null && rangeHigh > rangeLow
+      ? ((data.currentLevel - rangeLow) / (rangeHigh - rangeLow)) * 100
+      : null;
+
   return (
     <ThemedContainer
       ref={containerRef}
@@ -284,19 +294,25 @@ export default function GroundwaterLevel({
               <span>Now</span>
             </div>
           </div>
-        ) : (
-          <div className="mb-3">
+        ) : levelPercent !== null ? (
+          <div
+            className="mb-3 w-full"
+            role="img"
+            aria-label={`${levelDisplay} ${data.unit}, between ${rangeLow.toFixed(2)} and ${rangeHigh.toFixed(2)} ${data.unit} in recent readings`}
+          >
             <div className="h-2 rounded-full overflow-hidden bg-white/10">
               <div
+                data-level-bar
                 className="h-full rounded-full transition-all"
-                style={{
-                  width: `${Math.min(100, Math.max(5, (data.currentLevel ?? 0) * 10))}%`,
-                  backgroundColor: theme.accent,
-                }}
+                style={{ width: `${levelPercent}%`, backgroundColor: theme.accent }}
               />
             </div>
+            <div className="mt-1 flex justify-between text-[10px] text-white/40">
+              <span>Recent low</span>
+              <span>Recent high</span>
+            </div>
           </div>
-        )}
+        ) : null}
 
         {/* Stats row */}
         {historyValues.length > 0 && (

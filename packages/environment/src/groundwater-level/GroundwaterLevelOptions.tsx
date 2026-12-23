@@ -34,7 +34,7 @@ export default function GroundwaterLevelOptions({ data, onChange }: WidgetOption
   const [state, setState] = useState<GwOptionsData>({
     locationId: (data?.locationId as string) ?? 'OW378',
     datasetId: readDatasetId(data),
-    displayMode: (data?.displayMode as 'current' | 'history') ?? 'current',
+    displayMode: (data?.displayMode as 'current' | 'history') ?? 'history',
     refreshInterval: (data?.refreshInterval as number) ?? 30,
     useCorsProxy: (data?.useCorsProxy as boolean) ?? true,
   });
@@ -50,7 +50,7 @@ export default function GroundwaterLevelOptions({ data, onChange }: WidgetOption
       setState({
         locationId: loc,
         datasetId: readDatasetId(data),
-        displayMode: (data.displayMode as 'current' | 'history') ?? 'current',
+        displayMode: (data.displayMode as 'current' | 'history') ?? 'history',
         refreshInterval: (data.refreshInterval as number) ?? 30,
         useCorsProxy: (data.useCorsProxy as boolean) ?? true,
       });
@@ -132,8 +132,8 @@ export default function GroundwaterLevelOptions({ data, onChange }: WidgetOption
           name="displayMode"
           value={state.displayMode}
           options={[
-            { value: 'current', label: 'Current Level' },
             { value: 'history', label: '7-Day History Chart' },
+            { value: 'current', label: 'Current Level' },
           ]}
           onChange={handleChange}
         />
