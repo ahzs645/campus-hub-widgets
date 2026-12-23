@@ -1,14 +1,17 @@
 'use client';
 import { createDemoImage, DemoBadge } from '@firstform/campus-hub-widgets-shared';
 import { useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AppIcon, buildProxyUrl, useFitScale, type WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { buildProxyUrl, useFitScale, type WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
 import { VIEWPORT_H, VIEWPORT_W } from './meta';
 export { VIEWPORT_H, VIEWPORT_W };
 
 export interface WebRegionConfig {
   url?: string;
   refreshInterval?: number;
+  /** The browser window the page is laid out in. */
+  pageW?: number;
+  pageH?: number;
   regionX?: number;
   regionY?: number;
   regionW?: number;
@@ -48,78 +51,108 @@ export function resolveWebRegionFrameUrl(value: string, useCorsProxy = false) {
   return useCorsProxy ? buildProxyUrl(resolvedUrl) : resolvedUrl;
 }
 
-export default function WebRegion({ config, theme }: WidgetComponentProps) {
+function withTimestamp(frameUrl: string) {
+  try {
+    const next = new URL(frameUrl);
+    next.searchParams.set('_ts', Date.now().toString());
+    return next.toString();
+  } catch {
+    return `${frameUrl}${frameUrl.includes('?') ? '&' : '?'}_ts=${Date.now()}`;
+  }
+}
+
+/**
+ * One page. A refresh loads it in a second frame behind the one on screen and
+ * swaps when it is ready, so the tile is never blank. While the site cannot be
+ * reached the page on screen stays.
+ */
+function Page({ url, refreshInterval, style }: { url: string; refreshInterval: number; style: CSSProperties }) {
+  const [frames, setFrames] = useState([url]);
+
+  useEffect(() => {
+    if (refreshInterval <= 0) return;
+    let stopped = false;
+    const interval = setInterval(async () => {
+      const next = withTimestamp(url);
+      try {
+        // The answer cannot be read across sites, only that there was one.
+        await fetch(next, { mode: 'no-cors' });
+      } catch {
+        return;
+      }
+      if (!stopped) setFrames((shown) => [shown[0], next]);
+    }, refreshInterval * 1000);
+    return () => {
+      stopped = true;
+      clearInterval(interval);
+    };
+  }, [url, refreshInterval]);
+
+  return frames.map((src, index) => (
+    <iframe
+      key={src}
+      src={src}
+      title="Web region"
+      aria-hidden={index > 0 || undefined}
+      sandbox="allow-scripts allow-same-origin allow-forms"
+      onLoad={() => setFrames((shown) => (shown[1] === src ? [src] : shown))}
+      style={{ ...style, zIndex: index === 0 ? 1 : 0 }}
+    />
+  ));
+}
+
+export default function WebRegion({ config }: WidgetComponentProps) {
   const webConfig = config as WebRegionConfig | undefined;
   const preview = useWidgetPreview();
   const url = preview ? '' : webConfig?.url ?? '';
-  const refreshInterval = webConfig?.refreshInterval ?? 0;
+  const pageW = webConfig?.pageW || VIEWPORT_W;
+  const pageH = webConfig?.pageH || VIEWPORT_H;
   const regionX = webConfig?.regionX ?? 0;
   const regionY = webConfig?.regionY ?? 0;
-  const regionW = webConfig?.regionW ?? VIEWPORT_W;
-  const regionH = webConfig?.regionH ?? VIEWPORT_H;
+  const regionW = webConfig?.regionW || pageW;
+  const regionH = webConfig?.regionH || pageH;
   const fit = webConfig?.fit ?? 'cover';
-  const useCorsProxy = webConfig?.useCorsProxy ?? false;
 
-  const [iframeSrc, setIframeSrc] = useState(resolveWebRegionFrameUrl(url, useCorsProxy));
+  const frameUrl = resolveWebRegionFrameUrl(url, webConfig?.useCorsProxy ?? false);
   const { containerRef, containerWidth, containerHeight } = useFitScale(regionW, regionH);
-
-  useEffect(() => {
-    setIframeSrc(resolveWebRegionFrameUrl(url, useCorsProxy));
-  }, [url, useCorsProxy]);
-
-  useEffect(() => {
-    if (!url || refreshInterval <= 0) return;
-    const updateSrc = () => {
-      try {
-        const next = new URL(resolveWebRegionFrameUrl(url, useCorsProxy));
-        next.searchParams.set('_ts', Date.now().toString());
-        setIframeSrc(next.toString());
-      } catch {
-        const frameUrl = resolveWebRegionFrameUrl(url, useCorsProxy);
-        const sep = frameUrl.includes('?') ? '&' : '?';
-        setIframeSrc(`${frameUrl}${sep}_ts=${Date.now()}`);
-      }
-    };
-    const interval = setInterval(updateSrc, refreshInterval * 1000);
-    return () => clearInterval(interval);
-  }, [url, refreshInterval, useCorsProxy]);
-
-  const { scale, tx, ty } = useMemo(() => {
-    if (containerWidth === 0 || containerHeight === 0 || regionW === 0 || regionH === 0) {
-      return { scale: 1, tx: 0, ty: 0 };
-    }
-    const sx = containerWidth / regionW;
-    const sy = containerHeight / regionH;
-    const s = fit === 'cover' ? Math.max(sx, sy) : Math.min(sx, sy);
-    const cx = regionX + regionW / 2;
-    const cy = regionY + regionH / 2;
-    return {
-      scale: s,
-      tx: containerWidth / 2 - cx * s,
-      ty: containerHeight / 2 - cy * s,
-    };
-  }, [containerWidth, containerHeight, regionX, regionY, regionW, regionH, fit]);
 
   if (!url) {
     return <div className="relative h-full w-full overflow-hidden rounded-lg"><img src={createDemoImage('Campus noticeboard', 2)} alt="Sample website region" className="h-full w-full object-cover" /><DemoBadge /></div>;
   }
 
+  const across = containerWidth / regionW;
+  const down = containerHeight / regionH;
+  const scale = (fit === 'cover' ? Math.max(across, down) : Math.min(across, down)) || 1;
+
   return (
     <div ref={containerRef} className="relative h-full w-full overflow-hidden bg-black">
-      <iframe
-        src={iframeSrc}
-        title="Web region"
-        sandbox="allow-scripts allow-same-origin allow-forms"
+      <div
+        data-testid="web-region-window"
+        className="absolute left-1/2 top-1/2 overflow-hidden"
         style={{
-          width: VIEWPORT_W,
-          height: VIEWPORT_H,
-          border: 0,
-          transformOrigin: '0 0',
-          transform: `translate(${tx}px, ${ty}px) scale(${scale})`,
-          pointerEvents: 'none',
+          width: regionW * scale,
+          height: regionH * scale,
+          transform: 'translate(-50%, -50%)',
         }}
-      />
+      >
+        <Page
+          key={frameUrl}
+          url={frameUrl}
+          refreshInterval={webConfig?.refreshInterval ?? 0}
+          style={{
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            width: pageW,
+            height: pageH,
+            maxWidth: 'none',
+            border: 0,
+            transformOrigin: '0 0',
+            transform: `scale(${scale}) translate(${-regionX}px, ${-regionY}px)`,
+            pointerEvents: 'none',
+          }}
+        />
+      </div>
     </div>
   );
 }
-

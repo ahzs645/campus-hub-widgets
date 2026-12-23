@@ -1,5 +1,6 @@
 import { defineWidget } from '@firstform/campus-hub-widget-sdk';
 
+/** The page size used until one is set. */
 export const VIEWPORT_W = 1280;
 export const VIEWPORT_H = 800;
 
@@ -11,7 +12,7 @@ export default defineWidget({
   manifest: {
     type: 'web-region',
     name: 'Web Region',
-    description: 'Embed a cropped region of a website as a live widget',
+    description: 'Show one part of a web page, live',
     icon: 'globe',
     minW: 2,
     minH: 2,
@@ -21,6 +22,8 @@ export default defineWidget({
     defaultProps: {
       url: '',
       refreshInterval: 0,
+      pageW: VIEWPORT_W,
+      pageH: VIEWPORT_H,
       regionX: 0,
       regionY: 0,
       regionW: VIEWPORT_W,

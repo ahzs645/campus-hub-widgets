@@ -1,5 +1,5 @@
 'use client';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   AppIcon,
   FormInput,
@@ -13,6 +13,8 @@ import { VIEWPORT_H, VIEWPORT_W, resolveWebRegionFrameUrl } from './WebRegion';
 interface WebRegionData {
   url: string;
   refreshInterval: number;
+  pageW: number;
+  pageH: number;
   regionX: number;
   regionY: number;
   regionW: number;
@@ -21,61 +23,121 @@ interface WebRegionData {
   useCorsProxy: boolean;
 }
 
-type DragMode =
-  | { kind: 'move'; startX: number; startY: number; origX: number; origY: number }
-  | {
-      kind: 'resize';
-      handle: 'nw' | 'ne' | 'sw' | 'se';
-      startX: number;
-      startY: number;
-      origX: number;
-      origY: number;
-      origW: number;
-      origH: number;
-    }
-  | null;
+type Handle = 'nw' | 'ne' | 'sw' | 'se';
+type Region = { x: number; y: number; w: number; h: number };
+type Drag = { kind: 'move' | 'draw' | Handle; startX: number; startY: number; from: Region };
 
-const MIN_REGION = 80;
+const MIN_REGION = 20;
+const MIN_PAGE = 200;
+const MAX_PAGE = 6000;
 
-function clampRegion(x: number, y: number, w: number, h: number) {
-  const cw = Math.max(MIN_REGION, Math.min(w, VIEWPORT_W));
-  const ch = Math.max(MIN_REGION, Math.min(h, VIEWPORT_H));
-  const cx = Math.max(0, Math.min(x, VIEWPORT_W - cw));
-  const cy = Math.max(0, Math.min(y, VIEWPORT_H - ch));
-  return { x: cx, y: cy, w: cw, h: ch };
+const between = (value: number, low: number, high: number) =>
+  Math.min(Math.max(Math.round(value) || 0, low), high);
+
+/** The nearest region that lies on the page. */
+export function clampRegion({ x, y, w, h }: Region, pageW: number, pageH: number): Region {
+  const width = between(w, MIN_REGION, pageW);
+  const height = between(h, MIN_REGION, pageH);
+  return {
+    x: between(x, 0, pageW - width),
+    y: between(y, 0, pageH - height),
+    w: width,
+    h: height,
+  };
 }
 
-export default function WebRegionOptions({ data, onChange }: WidgetOptionsProps) {
-  const [state, setState] = useState<WebRegionData>(() => ({
+/** The region between two corners, whichever way it was drawn. */
+export function regionFromCorners(x1: number, y1: number, x2: number, y2: number, pageW: number, pageH: number) {
+  const left = between(Math.min(x1, x2), 0, pageW);
+  const top = between(Math.min(y1, y2), 0, pageH);
+  const right = between(Math.max(x1, x2), 0, pageW);
+  const bottom = between(Math.max(y1, y2), 0, pageH);
+  return clampRegion({ x: left, y: top, w: right - left, h: bottom - top }, pageW, pageH);
+}
+
+/** The region after one corner moved by dx, dy. The opposite corner stays. */
+export function resizeRegion(from: Region, handle: Handle, dx: number, dy: number, keepShape: boolean, pageW: number, pageH: number) {
+  const west = handle.includes('w');
+  const north = handle.includes('n');
+  const roomW = west ? from.x + from.w : pageW - from.x;
+  const roomH = north ? from.y + from.h : pageH - from.y;
+  let w = between(from.w + (west ? -dx : dx), MIN_REGION, roomW);
+  let h = between(from.h + (north ? -dy : dy), MIN_REGION, roomH);
+  if (keepShape) {
+    const grow = Math.min(Math.max(w / from.w, h / from.h), roomW / from.w, roomH / from.h);
+    w = Math.round(from.w * grow);
+    h = Math.round(from.h * grow);
+  }
+  return {
+    x: west ? from.x + from.w - w : from.x,
+    y: north ? from.y + from.h - h : from.y,
+    w,
+    h,
+  };
+}
+
+/** A number that takes effect when it is finished, not at each digit typed. */
+function PixelField({ label, value, min, max, onCommit }: {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  onCommit: (value: number) => void;
+}) {
+  const [draft, setDraft] = useState<number | null>(null);
+  const commit = () => {
+    if (draft !== null && draft !== value) onCommit(draft);
+    setDraft(null);
+  };
+  return (
+    <FormInput
+      label={label}
+      aria-label={label}
+      name={label}
+      type="number"
+      inputMode="numeric"
+      value={draft ?? value}
+      min={min}
+      max={max}
+      onChange={(_, next) => setDraft(Number(next))}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') commit();
+      }}
+    />
+  );
+}
+
+const readData = (data: WidgetOptionsProps['data']): WebRegionData => {
+  const pageW = (data?.pageW as number) || VIEWPORT_W;
+  const pageH = (data?.pageH as number) || VIEWPORT_H;
+  return {
     url: (data?.url as string) ?? '',
     refreshInterval: (data?.refreshInterval as number) ?? 0,
+    pageW,
+    pageH,
     regionX: (data?.regionX as number) ?? 0,
     regionY: (data?.regionY as number) ?? 0,
-    regionW: (data?.regionW as number) ?? VIEWPORT_W,
-    regionH: (data?.regionH as number) ?? VIEWPORT_H,
-    fit: ((data?.fit as 'cover' | 'contain') ?? 'cover'),
+    regionW: (data?.regionW as number) || pageW,
+    regionH: (data?.regionH as number) || pageH,
+    fit: (data?.fit as 'cover' | 'contain') ?? 'cover',
     useCorsProxy: (data?.useCorsProxy as boolean) ?? false,
-  }));
+  };
+};
+
+export default function WebRegionOptions({ data, onChange }: WidgetOptionsProps) {
+  const [state, setState] = useState<WebRegionData>(() => readData(data));
   const [committedUrl, setCommittedUrl] = useState(state.url);
   const [lockAspect, setLockAspect] = useState(false);
 
   const previewWrapRef = useRef<HTMLDivElement>(null);
   const [previewScale, setPreviewScale] = useState(0);
-  const dragRef = useRef<DragMode>(null);
+  const dragRef = useRef<Drag | null>(null);
+  const { pageW, pageH } = state;
+  const region: Region = { x: state.regionX, y: state.regionY, w: state.regionW, h: state.regionH };
 
   useEffect(() => {
-    if (data) {
-      setState({
-        url: (data.url as string) ?? '',
-        refreshInterval: (data.refreshInterval as number) ?? 0,
-        regionX: (data.regionX as number) ?? 0,
-        regionY: (data.regionY as number) ?? 0,
-        regionW: (data.regionW as number) ?? VIEWPORT_W,
-        regionH: (data.regionH as number) ?? VIEWPORT_H,
-        fit: ((data.fit as 'cover' | 'contain') ?? 'cover'),
-        useCorsProxy: (data.useCorsProxy as boolean) ?? false,
-      });
-    }
+    if (data) setState(readData(data));
   }, [data]);
 
   useLayoutEffect(() => {
@@ -83,123 +145,111 @@ export default function WebRegionOptions({ data, onChange }: WidgetOptionsProps)
     if (!el) return;
     const update = () => {
       const w = el.clientWidth;
-      if (w > 0) setPreviewScale(w / VIEWPORT_W);
+      if (w > 0) setPreviewScale(w / pageW);
     };
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [pageW]);
 
-  const update = useCallback(
-    (patch: Partial<WebRegionData>) => {
-      setState((prev) => {
-        const next = { ...prev, ...patch };
-        onChange({ ...data, ...next });
-        return next;
-      });
-    },
-    [onChange],
-  );
+  const update = (patch: Partial<WebRegionData>) => {
+    const next = { ...state, ...patch };
+    setState(next);
+    onChange({ ...data, ...next });
+  };
 
   const handleField = (name: string, value: string | number | boolean) => {
     update({ [name]: value } as Partial<WebRegionData>);
   };
 
+  const setRegion = (next: Region) =>
+    update({ regionX: next.x, regionY: next.y, regionW: next.w, regionH: next.h });
+
+  const setRegionField = (name: keyof Region) => (value: number) =>
+    setRegion(clampRegion({ ...region, [name]: value }, pageW, pageH));
+
+  // A region that was the whole page stays the whole page.
+  const setPageField = (name: 'pageW' | 'pageH') => (value: number) => {
+    const size = between(value, MIN_PAGE, MAX_PAGE);
+    const nextW = name === 'pageW' ? size : pageW;
+    const nextH = name === 'pageH' ? size : pageH;
+    const whole = region.w === pageW && region.h === pageH;
+    const next = whole
+      ? { x: 0, y: 0, w: nextW, h: nextH }
+      : clampRegion(region, nextW, nextH);
+    update({ pageW: nextW, pageH: nextH, regionX: next.x, regionY: next.y, regionW: next.w, regionH: next.h });
+  };
+
   const commitUrl = () => setCommittedUrl(state.url);
 
-  const resetRegion = () =>
-    update({ regionX: 0, regionY: 0, regionW: VIEWPORT_W, regionH: VIEWPORT_H });
+  const resetRegion = () => setRegion({ x: 0, y: 0, w: pageW, h: pageH });
 
-  const pxToViewport = (px: number) => (previewScale > 0 ? px / previewScale : 0);
+  const pagePoint = (e: React.PointerEvent) => {
+    const box = previewWrapRef.current?.getBoundingClientRect();
+    const scale = previewScale || 1;
+    return { x: (e.clientX - (box?.left ?? 0)) / scale, y: (e.clientY - (box?.top ?? 0)) / scale };
+  };
 
   const onOverlayPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement;
-    const handle = target.dataset.handle as 'nw' | 'ne' | 'sw' | 'se' | undefined;
-    const onSelection = !!target.closest('[data-region="selection"]');
-    if (!handle && !onSelection) return;
+    const handle = target.dataset.handle as Handle | undefined;
+    const whole = region.w === pageW && region.h === pageH;
+    // Nothing can be moved while the whole page is chosen, so a drag there draws.
+    const move = !whole && !!target.closest('[data-region="selection"]');
+    const { x, y } = pagePoint(e);
 
     e.preventDefault();
     e.stopPropagation();
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    if (handle) {
-      dragRef.current = {
-        kind: 'resize',
-        handle,
-        startX: e.clientX,
-        startY: e.clientY,
-        origX: state.regionX,
-        origY: state.regionY,
-        origW: state.regionW,
-        origH: state.regionH,
-      };
-    } else {
-      dragRef.current = {
-        kind: 'move',
-        startX: e.clientX,
-        startY: e.clientY,
-        origX: state.regionX,
-        origY: state.regionY,
-      };
-    }
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    dragRef.current = { kind: handle ?? (move ? 'move' : 'draw'), startX: x, startY: y, from: region };
   };
 
   const onOverlayPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag) return;
-    const dx = pxToViewport(e.clientX - drag.startX);
-    const dy = pxToViewport(e.clientY - drag.startY);
+    const { x, y } = pagePoint(e);
+    const dx = x - drag.startX;
+    const dy = y - drag.startY;
 
     if (drag.kind === 'move') {
-      const r = clampRegion(drag.origX + dx, drag.origY + dy, state.regionW, state.regionH);
-      update({ regionX: r.x, regionY: r.y });
-      return;
+      setRegion(clampRegion({ ...drag.from, x: drag.from.x + dx, y: drag.from.y + dy }, pageW, pageH));
+    } else if (drag.kind === 'draw') {
+      // A click is not a new region.
+      if (Math.abs(dx) < MIN_REGION && Math.abs(dy) < MIN_REGION) return;
+      setRegion(regionFromCorners(drag.startX, drag.startY, x, y, pageW, pageH));
+    } else {
+      setRegion(resizeRegion(drag.from, drag.kind, dx, dy, lockAspect, pageW, pageH));
     }
-
-    let nx = drag.origX;
-    let ny = drag.origY;
-    let nw = drag.origW;
-    let nh = drag.origH;
-
-    if (drag.handle.includes('e')) nw = drag.origW + dx;
-    if (drag.handle.includes('s')) nh = drag.origH + dy;
-    if (drag.handle.includes('w')) {
-      nx = drag.origX + dx;
-      nw = drag.origW - dx;
-    }
-    if (drag.handle.includes('n')) {
-      ny = drag.origY + dy;
-      nh = drag.origH - dy;
-    }
-
-    if (lockAspect) {
-      const aspect = drag.origW / drag.origH;
-      if (Math.abs(nw - drag.origW) > Math.abs(nh - drag.origH)) {
-        const newH = nw / aspect;
-        if (drag.handle.includes('n')) ny = drag.origY + (drag.origH - newH);
-        nh = newH;
-      } else {
-        const newW = nh * aspect;
-        if (drag.handle.includes('w')) nx = drag.origX + (drag.origW - newW);
-        nw = newW;
-      }
-    }
-
-    const r = clampRegion(nx, ny, nw, nh);
-    update({ regionX: r.x, regionY: r.y, regionW: r.w, regionH: r.h });
   };
 
   const onOverlayPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+    e.currentTarget.releasePointerCapture?.(e.pointerId);
     dragRef.current = null;
+  };
+
+  const onSelectionKeyDown = (e: React.KeyboardEvent) => {
+    const steps: Record<string, [number, number]> = {
+      ArrowLeft: [-10, 0],
+      ArrowRight: [10, 0],
+      ArrowUp: [0, -10],
+      ArrowDown: [0, 10],
+    };
+    const step = steps[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const [dx, dy] = step;
+    setRegion(
+      e.shiftKey
+        ? resizeRegion(region, 'se', dx, dy, false, pageW, pageH)
+        : clampRegion({ ...region, x: region.x + dx, y: region.y + dy }, pageW, pageH),
+    );
   };
 
   const iframeSrc = committedUrl
     ? resolveWebRegionFrameUrl(committedUrl, state.useCorsProxy)
     : '';
   const hasCorsProxy = !!getCorsProxyUrl();
-  const regionAspect =
-    state.regionH > 0 ? (state.regionW / state.regionH).toFixed(2) : '—';
 
   return (
     <div className="space-y-6">
@@ -255,12 +305,12 @@ export default function WebRegionOptions({ data, onChange }: WidgetOptionsProps)
         </div>
 
         <FormSelect
-          label="Fit Mode"
+          label="Fit"
           name="fit"
           value={state.fit}
           options={[
-            { value: 'cover', label: 'Cover (fill tile, may crop region)' },
-            { value: 'contain', label: 'Contain (show full region, may letterbox)' },
+            { value: 'cover', label: 'Fill the tile (may cut the edges)' },
+            { value: 'contain', label: 'Show all of the area (may leave bars)' },
           ]}
           onChange={(name, value) =>
             update({ [name]: value as 'cover' | 'contain' } as Partial<WebRegionData>)
@@ -269,8 +319,20 @@ export default function WebRegionOptions({ data, onChange }: WidgetOptionsProps)
       </div>
 
       <div className="space-y-3">
+        <h4 className="font-semibold text-[var(--ui-text)]">Page size</h4>
+        <p className="text-xs text-[var(--ui-text-muted)]">
+          In pixels. Make it taller to reach further down the page. Set it before the area, because
+          many pages change their layout with the width.
+        </p>
+        <div className="grid grid-cols-2 gap-3">
+          <PixelField label="Page width" value={pageW} min={MIN_PAGE} max={MAX_PAGE} onCommit={setPageField('pageW')} />
+          <PixelField label="Page height" value={pageH} min={MIN_PAGE} max={MAX_PAGE} onCommit={setPageField('pageH')} />
+        </div>
+      </div>
+
+      <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h4 className="font-semibold text-[var(--ui-text)]">Select region</h4>
+          <h4 className="font-semibold text-[var(--ui-text)]">Part of the page to show</h4>
           <div className="flex items-center gap-3">
             <label className="flex items-center gap-2 text-xs text-[var(--ui-text-muted)] cursor-pointer">
               <input
@@ -278,22 +340,26 @@ export default function WebRegionOptions({ data, onChange }: WidgetOptionsProps)
                 checked={lockAspect}
                 onChange={(e) => setLockAspect(e.target.checked)}
               />
-              Lock aspect
+              Keep shape
             </label>
             <button
               type="button"
               onClick={resetRegion}
               className="text-xs px-2 py-1 rounded bg-[var(--ui-input-bg)] text-[var(--ui-text)] border border-[var(--ui-input-border)]"
             >
-              Reset
+              Whole page
             </button>
           </div>
         </div>
 
+        <p className="text-xs text-[var(--ui-text-muted)]">
+          Drag across the page to choose an area. Drag the area to move it, or a corner to resize it.
+        </p>
+
         <div
           ref={previewWrapRef}
           className="relative w-full rounded-lg overflow-hidden bg-[var(--ui-item-bg)] border border-[var(--ui-item-border)] select-none"
-          style={{ aspectRatio: `${VIEWPORT_W} / ${VIEWPORT_H}` }}
+          style={{ aspectRatio: `${pageW} / ${pageH}` }}
         >
           {iframeSrc ? (
             <iframe
@@ -304,8 +370,9 @@ export default function WebRegionOptions({ data, onChange }: WidgetOptionsProps)
                 position: 'absolute',
                 top: 0,
                 left: 0,
-                width: VIEWPORT_W,
-                height: VIEWPORT_H,
+                width: pageW,
+                height: pageH,
+                maxWidth: 'none',
                 border: 0,
                 transformOrigin: '0 0',
                 transform: `scale(${previewScale || 0.0001})`,
@@ -322,7 +389,7 @@ export default function WebRegionOptions({ data, onChange }: WidgetOptionsProps)
           )}
 
           <div
-            className="absolute inset-0 touch-none"
+            className="absolute inset-0 touch-none cursor-crosshair"
             onPointerDown={onOverlayPointerDown}
             onPointerMove={onOverlayPointerMove}
             onPointerUp={onOverlayPointerUp}
@@ -330,12 +397,16 @@ export default function WebRegionOptions({ data, onChange }: WidgetOptionsProps)
           >
             <div
               data-region="selection"
+              role="group"
+              aria-label="Chosen area. Arrow keys move it, Shift and arrow keys resize it."
+              tabIndex={0}
+              onKeyDown={onSelectionKeyDown}
               className="absolute cursor-move"
               style={{
-                left: `${(state.regionX / VIEWPORT_W) * 100}%`,
-                top: `${(state.regionY / VIEWPORT_H) * 100}%`,
-                width: `${(state.regionW / VIEWPORT_W) * 100}%`,
-                height: `${(state.regionH / VIEWPORT_H) * 100}%`,
+                left: `${(state.regionX / pageW) * 100}%`,
+                top: `${(state.regionY / pageH) * 100}%`,
+                width: `${(state.regionW / pageW) * 100}%`,
+                height: `${(state.regionH / pageH) * 100}%`,
                 boxShadow: '0 0 0 9999px rgba(0,0,0,0.45)',
                 outline: '2px solid #10b981',
               }}
@@ -344,12 +415,12 @@ export default function WebRegionOptions({ data, onChange }: WidgetOptionsProps)
                 <div
                   key={h}
                   data-handle={h}
-                  className="absolute w-3 h-3 bg-white border-2 border-emerald-500 rounded-sm"
+                  className="absolute w-4 h-4 bg-white border-2 border-emerald-500 rounded-sm after:absolute after:-inset-2.5 after:content-['']"
                   style={{
-                    left: h.includes('w') ? -6 : undefined,
-                    right: h.includes('e') ? -6 : undefined,
-                    top: h.includes('n') ? -6 : undefined,
-                    bottom: h.includes('s') ? -6 : undefined,
+                    left: h.includes('w') ? -8 : undefined,
+                    right: h.includes('e') ? -8 : undefined,
+                    top: h.includes('n') ? -8 : undefined,
+                    bottom: h.includes('s') ? -8 : undefined,
                     cursor: `${h}-resize`,
                   }}
                 />
@@ -358,14 +429,11 @@ export default function WebRegionOptions({ data, onChange }: WidgetOptionsProps)
           </div>
         </div>
 
-        <div className="text-xs text-[var(--ui-text-muted)] flex flex-wrap gap-x-4 gap-y-1">
-          <span>
-            Position: {Math.round(state.regionX)}, {Math.round(state.regionY)}
-          </span>
-          <span>
-            Size: {Math.round(state.regionW)} × {Math.round(state.regionH)}
-          </span>
-          <span>Aspect: {regionAspect}:1</span>
+        <div className="grid grid-cols-2 gap-3">
+          <PixelField label="Left" value={state.regionX} min={0} max={pageW} onCommit={setRegionField('x')} />
+          <PixelField label="Top" value={state.regionY} min={0} max={pageH} onCommit={setRegionField('y')} />
+          <PixelField label="Width" value={state.regionW} min={MIN_REGION} max={pageW} onCommit={setRegionField('w')} />
+          <PixelField label="Height" value={state.regionH} min={MIN_REGION} max={pageH} onCommit={setRegionField('h')} />
         </div>
       </div>
 
@@ -374,8 +442,7 @@ export default function WebRegionOptions({ data, onChange }: WidgetOptionsProps)
           <AppIcon name="warning" className="w-4 h-4 mt-0.5 flex-shrink-0" />
           <div className="text-sm text-[var(--color-accent)]">
             <strong>Note:</strong> Many sites block iframe embedding (X-Frame-Options / CSP).
-            If the preview is blank, enable the CORS proxy option. The region selector still
-            works even when the page contents are hidden.
+            If the preview is blank, enable the CORS proxy option.
           </div>
         </div>
       </div>
