@@ -39,10 +39,10 @@ it('shows each price in its own currency, with its time and its credit', async (
   expect(container.textContent).not.toMatch(/Demo|Sample/);
 });
 
-it.each([['Stock Quotes', StockQuotes, { }], ['macOS Stocks', MacOSStocks, { symbols: 'AAPL' }]] as const)('%s says that stocks need setting up, and shows no prices', async (_name, Widget, extra) => {
-  answers({ quotes: [], chart: [], missing: [], setupNeeded: true, error: 'Stock prices need setting up. Ask your administrator.', provider });
+it.each([['Stock Quotes', StockQuotes, { }], ['macOS Stocks', MacOSStocks, { symbols: 'AAPL' }]] as const)('%s says that prices are not included, and shows none', async (_name, Widget, extra) => {
+  answers({ quotes: [], chart: [], missing: [], setupNeeded: true, error: 'Stock prices are not included. Add your own price source to show them.', provider });
   const { container } = render(<Widget config={{ ...config, ...extra }} theme={theme} />);
-  await waitFor(() => expect(container.textContent).toContain('Stock prices need setting up. Ask your administrator.'));
+  await waitFor(() => expect(container.textContent).toContain('Stock prices are not included. Add your own price source to show them.'));
   expect(container.textContent).not.toMatch(/\$\d|Demo|Sample/);
 });
 

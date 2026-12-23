@@ -8,7 +8,7 @@ export default defineWidget({
   manifest: {
     type: 'macos-stocks',
     name: 'macOS Stocks',
-    description: 'Aqua-style stock tape with quotes and trend chart',
+    description: 'Aqua-style stock tape and trend chart, with prices from your own source',
     icon: 'coins',
     minW: 3,
     minH: 3,

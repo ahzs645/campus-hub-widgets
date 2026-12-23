@@ -222,7 +222,7 @@ export default function StockQuotes({ config, theme }: WidgetComponentProps) {
       setSetupNeeded(Boolean(data.setupNeeded));
       if (data.setupNeeded) {
         setLive(null);
-        setError(data.error ?? 'Ask your administrator to add a price provider key.');
+        setError(data.error ?? 'Stock prices are not included. Add your own price source to show them.');
         return false;
       }
       if (!data.quotes || data.quotes.length === 0) {

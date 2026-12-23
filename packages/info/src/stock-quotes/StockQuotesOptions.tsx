@@ -93,6 +93,11 @@ export default function StockQuotesOptions({ data, onChange }: WidgetOptionsProp
   return (
     <OptionsPanel>
       <OptionsSection title="Symbols">
+        <div className="text-sm text-[var(--ui-text-muted)]">
+          Stock prices are not included. Choose a source of your own to show
+          them; until then the widget shows sample prices marked Demo.
+        </div>
+
         <FormInput
           label="Widget Title"
           name="title"
@@ -110,9 +115,7 @@ export default function StockQuotesOptions({ data, onChange }: WidgetOptionsProp
         />
 
         <div className="text-sm text-[var(--ui-text-muted)]">
-          Up to 8, separated by commas. Use AAPL for a US stock and RY.TO for a
-          Toronto one. Indexes are not available; a fund such as SPY or XIU.TO
-          follows one.
+          Up to 8, separated by commas, written the way your source writes them.
         </div>
 
         <FormInput
@@ -174,8 +177,7 @@ export default function StockQuotesOptions({ data, onChange }: WidgetOptionsProp
           onChange={handleField}
         />
         <div className="text-sm text-[var(--ui-text-muted)]">
-          US prices change about every 15 minutes while markets are open.
-          Toronto prices are the last close.
+          How often the widget asks your source for prices.
         </div>
       </OptionsSection>
     </OptionsPanel>

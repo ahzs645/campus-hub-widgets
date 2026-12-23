@@ -10,7 +10,7 @@ export default defineWidget({
   manifest: {
     type: 'stock-quotes',
     name: 'Stock Quotes',
-    description: 'Track multiple stock symbols with a lead trend chart.',
+    description: 'Stock prices from your own source, with a lead trend chart.',
     icon: 'arrowLeftRight',
     minW: 2,
     minH: 2,

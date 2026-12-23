@@ -39,6 +39,10 @@ export default function MacOSStocksOptions({
   return (
     <OptionsPanel>
       <OptionsSection title="Market Watch">
+        <div className="text-sm text-[var(--ui-text-muted)]">
+          Stock prices are not included. Choose a source of your own to show
+          them; until then the widget shows sample prices marked Demo.
+        </div>
         <FormInput label="Stock source URL" name="apiUrl" type="url" value={String(data.apiUrl ?? '')} onChange={(_name, value) => onChange({ ...data, apiUrl: value })} placeholder="Select a stock data source" />
         <FormInput
           label="Symbols"
