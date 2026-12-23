@@ -30,6 +30,13 @@ interface ChartPoint {
 interface StocksResponse {
   quotes: Quote[];
   chart: ChartPoint[];
+  missing?: Array<{ symbol: string }>;
+  /** Some prices are still on their way. */
+  pending?: boolean;
+  /** Who the prices must be credited to. */
+  provider?: { label: string; name: string; url: string };
+  /** Why there are no prices, in words fit for a screen. */
+  error?: string;
 }
 
 const SAMPLE_STOCKS: StocksResponse = {
@@ -90,8 +97,9 @@ export default function MacOSStocks({ config }: WidgetComponentProps) {
     setError(null);
     if (isDemo) return;
     let cancelled = false;
+    let retryTimer = 0;
 
-    const run = async () => {
+    const run = async (retry = false) => {
       try {
         const query = new URLSearchParams({
           symbols: symbols.join(','),
@@ -102,14 +110,22 @@ export default function MacOSStocks({ config }: WidgetComponentProps) {
           `${apiUrl}${apiUrl.includes('?') ? '&' : '?'}${query.toString()}`,
           {
             cacheKey: buildCacheKey(
-              'macos-stocks',
+              retry ? 'macos-stocks-retry' : 'macos-stocks',
               `${apiUrl}:${symbols.join(',')}:${selectedSymbol}:${range}`,
             ),
-            ttlMs: 5 * 60 * 1000,
+            ttlMs: retry ? 40_000 : 5 * 60 * 1000,
           },
         );
 
         if (!Array.isArray(next?.quotes) || !Array.isArray(next?.chart)) throw new Error('The selected source does not contain stock quotes and chart data');
+        if (next.pending && !cancelled) {
+          window.clearTimeout(retryTimer);
+          retryTimer = window.setTimeout(() => void run(true), 80_000);
+        }
+        if (!next.quotes.length) {
+          if (next.pending) return;
+          throw new Error(next.error ?? 'Market data unavailable');
+        }
         if (!cancelled) {
           setData(next);
           setError(null);
@@ -126,9 +142,10 @@ export default function MacOSStocks({ config }: WidgetComponentProps) {
       void run();
     }
 
-    const refresh = window.setInterval(run, 5 * 60 * 1000);
+    const refresh = window.setInterval(() => void run(), 5 * 60 * 1000);
     return () => {
       cancelled = true;
+      window.clearTimeout(retryTimer);
       window.clearInterval(refresh);
     };
   }, [apiUrl, isDemo, range, selectedSymbol, symbols]);
@@ -285,7 +302,17 @@ export default function MacOSStocks({ config }: WidgetComponentProps) {
               {isDemo ? (
                 <span className="rounded-full bg-white/10 px-2 py-0.5 text-white/80">Demo</span>
               ) : (
-                'Delayed'
+                <>
+                  {data?.missing?.length ? `No price for ${data.missing.map(({ symbol }) => symbol).join(', ')} · ` : ''}
+                  {data?.provider ? (
+                    <>
+                      {data.provider.label}{' '}
+                      {data.provider.url.startsWith('https://')
+                        ? <a href={data.provider.url} target="_blank" rel="noreferrer" style={{ color: 'inherit' }}>{data.provider.name}</a>
+                        : data.provider.name}
+                    </>
+                  ) : 'Delayed'}
+                </>
               )}
             </div>
           </div>

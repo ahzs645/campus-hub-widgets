@@ -23,7 +23,14 @@ interface Quote {
   price: number;
   change: number;
   changePercent: number;
+  /** Absent from sources that do not say; those are shown in dollars. */
+  currency?: string;
+  /** `close` is the last closing price, not one from today's trading. */
+  basis?: 'live' | 'close';
+  asOf?: number;
 }
+
+type MissingReason = 'index' | 'plan' | 'unknown' | 'unavailable';
 
 interface ChartPoint {
   timestamp: number;
@@ -33,7 +40,26 @@ interface ChartPoint {
 interface StocksResponse {
   quotes?: Quote[];
   chart?: ChartPoint[];
+  missing?: Array<{ symbol: string; reason: MissingReason }>;
+  /** Some prices are still on their way. */
+  pending?: boolean;
+  /** The last good prices, after a failed refresh. */
+  stale?: boolean;
+  /** Who the prices must be credited to. */
+  provider?: { label: string; name: string; url: string };
+  setupNeeded?: boolean;
+  error?: string;
 }
+
+const MISSING: Record<MissingReason, string> = {
+  index: 'Index not available',
+  plan: 'Not in the price plan',
+  unknown: 'Symbol not found',
+  unavailable: 'No price right now',
+};
+
+/** The host allows a limited number of price requests a minute. */
+const RETRY_MS = 80_000;
 
 const DEMO_QUOTES: Quote[] = [
   { symbol: 'AAPL', name: 'Apple', price: 214.39, change: 2.11, changePercent: 0.99 },
@@ -51,10 +77,36 @@ const buildDemoChart = (): ChartPoint[] => {
   }));
 };
 
-function formatPrice(value: number): string {
-  if (value >= 1000) return `$${value.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
-  if (value >= 100) return `$${value.toFixed(2)}`;
-  return `$${value.toFixed(2)}`;
+function formatPrice(value: number, currency = 'USD'): string {
+  const digits = value >= 1000 ? 0 : 2;
+  try {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency', currency, currencyDisplay: 'narrowSymbol',
+      minimumFractionDigits: digits, maximumFractionDigits: digits,
+    }).format(value);
+  } catch {
+    // Not a currency code, such as the GBp of London prices.
+    return value.toFixed(digits);
+  }
+}
+
+/** When the prices are from. Closing prices are named apart, because they do not move all day. */
+function priceTime(quotes: Quote[]): string {
+  const oldest = (basis: Quote['basis']) =>
+    Math.min(...quotes.filter((quote) => quote.basis === basis && quote.asOf).map((quote) => quote.asOf!));
+  const parts: string[] = [];
+  const live = oldest('live');
+  const close = oldest('close');
+  if (Number.isFinite(live)) {
+    const date = new Date(live);
+    const today = date.toDateString() === new Date().toDateString();
+    parts.push(`As of ${date.toLocaleString('en-US', { ...(today ? {} : { month: 'short', day: 'numeric' }), hour: 'numeric', minute: '2-digit' })}`);
+  }
+  if (Number.isFinite(close)) {
+    const day = new Date(close).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    parts.push(parts.length ? `Canada: ${day} close` : `${day} close`);
+  }
+  return parts.join(' · ');
 }
 
 function formatSignedNumber(value: number): string {
@@ -127,23 +179,28 @@ export default function StockQuotes({ config, theme }: WidgetComponentProps) {
   // back to sample prices.
   const isDemo = preview || !apiUrl || symbols.length === 0;
   const symbolsKey = symbols.join(',');
+  // The chart sits under the lead price, so it must belong to one of the quotes.
+  const savedChart = stockConfig?.chartSymbol?.trim().toUpperCase();
   const chartSymbol =
-    stockConfig?.chartSymbol?.trim().toUpperCase() ||
-    symbols[0] ||
+    (savedChart && symbols.includes(savedChart) ? savedChart : symbols[0]) ||
     DEMO_QUOTES[0].symbol;
   const requestKey = `${apiUrl}|${symbolsKey}|${chartSymbol}|${range}`;
 
   // Last-good live data keyed by the request it came from, so a config
   // change never shows another request's prices while refetching.
-  const [live, setLive] = useState<{ key: string; quotes: Quote[]; chart: ChartPoint[] } | null>(null);
+  const [live, setLive] = useState<(StocksResponse & { key: string; quotes: Quote[]; chart: ChartPoint[] }) | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [setupNeeded, setSetupNeeded] = useState(false);
   const [loading, setLoading] = useState(!isDemo);
 
-  const fetchStocks = useCallback(async () => {
+  /** Resolves true when it is worth asking again before the next refresh. */
+  const fetchStocks = useCallback(async (retry = false): Promise<boolean> => {
+    // The host's own route shares its answers; other sources keep the refresh interval.
+    const ownRoute = apiUrl.startsWith('/');
     if (isDemo) {
       setError(null);
       setLoading(false);
-      return;
+      return false;
     }
 
     try {
@@ -156,33 +213,57 @@ export default function StockQuotes({ config, theme }: WidgetComponentProps) {
       const endpoint = new URL(apiUrl, window.location.origin);
       for (const [key, value] of params) endpoint.searchParams.set(key, value);
       const url = apiUrl.startsWith('/') ? `${endpoint.pathname}${endpoint.search}` : endpoint.toString();
-      const { data } = await fetchJsonWithCache<StocksResponse>(url, {
-        cacheKey: buildCacheKey('stock-quotes', url),
-        ttlMs: refreshInterval * 60 * 1000,
+      // A retry has its own cache entry: the first one still holds the unfinished answer.
+      const { data, stale } = await fetchJsonWithCache<StocksResponse>(url, {
+        cacheKey: buildCacheKey(retry ? 'stock-quotes-retry' : 'stock-quotes', url),
+        ttlMs: retry ? RETRY_MS / 2 : refreshInterval * 60 * 1000,
       });
 
+      setSetupNeeded(Boolean(data.setupNeeded));
+      if (data.setupNeeded) {
+        setLive(null);
+        setError(data.error ?? 'Ask your administrator to add a price provider key.');
+        return false;
+      }
       if (!data.quotes || data.quotes.length === 0) {
-        throw new Error('No quote data returned');
+        if (data.pending) return true;
+        throw new Error(data.error ?? 'No quote data returned');
       }
 
       setLive({
+        ...data,
+        stale: data.stale || stale,
         key: requestKey,
         quotes: data.quotes,
         chart: data.chart && data.chart.length > 1 ? data.chart : [],
       });
       setError(null);
+      return Boolean(data.pending);
     } catch (fetchError) {
       // Keep last-good quotes; never substitute sample prices.
       setError(fetchError instanceof Error ? fetchError.message : 'Unable to load quotes');
+      return ownRoute;
     } finally {
       setLoading(false);
     }
   }, [apiUrl, chartSymbol, isDemo, range, refreshInterval, requestKey, symbolsKey]);
 
   useEffect(() => {
-    fetchStocks();
-    const interval = window.setInterval(fetchStocks, refreshInterval * 60 * 1000);
-    return () => window.clearInterval(interval);
+    let stopped = false;
+    let retryTimer = 0;
+    const run = async (retry: boolean) => {
+      const again = await fetchStocks(retry);
+      if (stopped || !again) return;
+      window.clearTimeout(retryTimer);
+      retryTimer = window.setTimeout(() => void run(true), RETRY_MS);
+    };
+    void run(false);
+    const interval = window.setInterval(() => void run(false), refreshInterval * 60 * 1000);
+    return () => {
+      stopped = true;
+      window.clearTimeout(retryTimer);
+      window.clearInterval(interval);
+    };
   }, [fetchStocks, refreshInterval]);
 
   const current = !isDemo && live?.key === requestKey ? live : null;
@@ -192,6 +273,10 @@ export default function StockQuotes({ config, theme }: WidgetComponentProps) {
     [isDemo, current],
   );
   const isUnavailable = !isDemo && current === null && error !== null;
+  const missing = current?.missing ?? [];
+  const provider = current?.provider;
+  const asOf = priceTime(quotes);
+  const cannotRefresh = current?.stale || Boolean(current && error);
   const isLoading = !isDemo && current === null && error === null;
 
   const leadQuote = useMemo<Quote>(
@@ -202,6 +287,7 @@ export default function StockQuotes({ config, theme }: WidgetComponentProps) {
   );
   const quotesRef = useLoopingAutoScroll<HTMLDivElement>([
     quotes,
+    missing.length,
     showChange,
     showNames,
   ]);
@@ -261,7 +347,11 @@ export default function StockQuotes({ config, theme }: WidgetComponentProps) {
             </div>
           </div>
 
-          {isUnavailable ? (
+          {isUnavailable && setupNeeded ? (
+            <div role="status" className="flex min-h-0 flex-1 items-center justify-center px-6 text-center" style={{ fontSize: 15, fontWeight: 600, color: headlineColor }}>
+              {error}
+            </div>
+          ) : isUnavailable ? (
             <div className="min-h-0 flex-1">
               <SourceUnavailable label="Stock quotes" detail={error} />
             </div>
@@ -306,7 +396,10 @@ export default function StockQuotes({ config, theme }: WidgetComponentProps) {
               </div>
 
               <div style={{ fontSize: 34, fontWeight: 800, letterSpacing: '-0.04em', color: headlineColor, marginTop: 10 }}>
-                {formatPrice(leadQuote.price)}
+                {formatPrice(leadQuote.price, leadQuote.currency)}
+                {leadQuote.currency && (
+                  <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: 0, color: mutedColor, marginLeft: 6 }}>{leadQuote.currency}</span>
+                )}
               </div>
 
               <div className="mt-3 min-h-0 flex-1 overflow-hidden">
@@ -328,12 +421,12 @@ export default function StockQuotes({ config, theme }: WidgetComponentProps) {
               data-layout-diagnostic-ignore="true"
               className="flex min-h-0 w-[146px] flex-col gap-2 overflow-y-auto scrollbar-hide"
             >
-              {quotes.slice(0, 4).map((quote) => {
+              {quotes.map((quote) => {
                 const rowPositive = quote.changePercent >= 0;
                 return (
                   <div
                     key={quote.symbol}
-                    className="rounded-[18px]"
+                    className="shrink-0 rounded-[18px]"
                     style={{
                       background: listSurface,
                       border: `1px solid ${quote.symbol === leadQuote.symbol ? theme.accent : `${theme.primary}30`}`,
@@ -360,19 +453,46 @@ export default function StockQuotes({ config, theme }: WidgetComponentProps) {
                       </div>
                     )}
                     <div style={{ fontSize: 18, fontWeight: 700, color: headlineColor, marginTop: 4 }}>
-                      {formatPrice(quote.price)}
+                      {formatPrice(quote.price, quote.currency)}
+                      {quote.currency && (
+                        <span style={{ fontSize: 10, color: mutedColor, marginLeft: 4 }}>{quote.currency}</span>
+                      )}
                     </div>
                   </div>
                 );
               })}
+              {missing.map(({ symbol, reason }) => (
+                <div
+                  key={symbol}
+                  className="shrink-0 rounded-[18px]"
+                  style={{ border: `1px solid ${theme.primary}30`, padding: '10px 12px' }}
+                >
+                  <div style={{ fontSize: 12, fontWeight: 700, color: headlineColor }}>{symbol}</div>
+                  <div style={{ fontSize: 10, color: mutedColor, marginTop: 2 }}>{MISSING[reason] ?? MISSING.unavailable}</div>
+                </div>
+              ))}
             </div>
           </div>
 
           )}
 
           <div className="mt-3 flex shrink-0 items-center justify-between gap-2" style={{ fontSize: 11, color: mutedColor }}>
-            <span className="min-w-0 truncate">{isDemo ? 'Sample prices' : loading ? 'Refreshing quotes...' : error ? `Refresh failed • ${error}` : 'Live price snapshot'}</span>
-            <span className="shrink-0">Updates every {refreshInterval}m</span>
+            {provider ? (
+              <>
+                <span className="shrink-0">
+                  {provider.label}{' '}
+                  {provider.url.startsWith('https://')
+                    ? <a href={provider.url} target="_blank" rel="noreferrer" style={{ color: 'inherit' }}>{provider.name}</a>
+                    : provider.name}
+                </span>
+                <span className="min-w-0 truncate">{cannotRefresh ? 'Not updating · ' : ''}{asOf}</span>
+              </>
+            ) : (
+              <>
+                <span className="min-w-0 truncate">{isDemo ? 'Sample prices' : isUnavailable ? '' : loading ? 'Refreshing quotes...' : error ? `Refresh failed • ${error}` : 'Live price snapshot'}</span>
+                {!setupNeeded && <span className="shrink-0">Updates every {refreshInterval}m</span>}
+              </>
+            )}
           </div>
         </div>
       </div>

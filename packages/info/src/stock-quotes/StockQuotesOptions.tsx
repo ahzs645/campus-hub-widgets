@@ -110,7 +110,9 @@ export default function StockQuotesOptions({ data, onChange }: WidgetOptionsProp
         />
 
         <div className="text-sm text-[var(--ui-text-muted)]">
-          Enter up to 8 comma-separated symbols. US tickers work best.
+          Up to 8, separated by commas. Use AAPL for a US stock and RY.TO for a
+          Toronto one. Indexes are not available; a fund such as SPY or XIU.TO
+          follows one.
         </div>
 
         <FormInput
@@ -120,6 +122,9 @@ export default function StockQuotesOptions({ data, onChange }: WidgetOptionsProp
           placeholder="NVDA"
           onChange={handleField}
         />
+        <div className="text-sm text-[var(--ui-text-muted)]">
+          One of the symbols above.
+        </div>
       </OptionsSection>
 
       <OptionsSection title="Display" divider>
@@ -169,7 +174,8 @@ export default function StockQuotesOptions({ data, onChange }: WidgetOptionsProp
           onChange={handleField}
         />
         <div className="text-sm text-[var(--ui-text-muted)]">
-          Uses the app&apos;s stock API route and refreshes on this interval.
+          US prices change about every 15 minutes while markets are open.
+          Toronto prices are the last close.
         </div>
       </OptionsSection>
     </OptionsPanel>
