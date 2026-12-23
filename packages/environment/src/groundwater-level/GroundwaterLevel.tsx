@@ -5,6 +5,7 @@ import { buildCacheKey, buildProxyUrl, fetchJsonWithCache } from '@firstform/cam
 import { useAdaptiveFitScale, ThemedContainer } from '@firstform/campus-hub-widget-sdk';
 import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
 import { withFetchTimeout } from '../fetch-timeout';
+import { Sparkline } from '@ahzs645/graph-kit/react/Sparkline';
 
 interface GroundwaterConfig {
   apiUrl?: string;
@@ -62,71 +63,6 @@ const buildMockData = (locationId: string): GwData => {
  * Parse the WebPortal HTML page for the latest groundwater reading.
  * This is a fallback when the Publish API is not accessible.
  */
-
-/** Build a simple SVG sparkline from data points. */
-function Sparkline({
-  data,
-  width,
-  height,
-  color,
-}: {
-  data: number[];
-  width: number;
-  height: number;
-  color: string;
-}) {
-  if (data.length < 2) return null;
-
-  const min = Math.min(...data);
-  const max = Math.max(...data);
-  const range = max - min || 1;
-  const padding = 2;
-  const usableH = height - padding * 2;
-  const stepX = width / (data.length - 1);
-
-  const points = data
-    .map((v, i) => {
-      const x = i * stepX;
-      const y = padding + usableH - ((v - min) / range) * usableH;
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(' ');
-
-  // Area fill
-  const areaPoints = `0,${height} ${points} ${width},${height}`;
-
-  return (
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      width={width}
-      height={height}
-      className="block"
-    >
-      <polygon points={areaPoints} fill={`${color}20`} />
-      <polyline
-        points={points}
-        fill="none"
-        stroke={color}
-        strokeWidth={1.5}
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-      {/* Latest point dot */}
-      {data.length > 0 && (
-        <circle
-          cx={(data.length - 1) * stepX}
-          cy={
-            padding +
-            usableH -
-            ((data[data.length - 1] - min) / range) * usableH
-          }
-          r={2.5}
-          fill={color}
-        />
-      )}
-    </svg>
-  );
-}
 
 export default function GroundwaterLevel({
   config,
@@ -335,10 +271,13 @@ export default function GroundwaterLevel({
         {showHistory ? (
           <div className="mb-3">
             <Sparkline
-              data={historyValues}
+              values={historyValues}
               width={DESIGN_W - 48}
               height={60}
               color={theme.accent}
+              fill={`${theme.accent}20`}
+              endPoint
+              label={`Level over the past 7 days, ${Math.min(...historyValues).toFixed(2)} to ${Math.max(...historyValues).toFixed(2)} ${data.unit}`}
             />
             <div className="flex justify-between text-[10px] text-white/30 mt-1">
               <span>7d ago</span>

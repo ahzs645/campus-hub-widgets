@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DarkContainer, buildCacheKey, fetchJsonWithCache, type WidgetComponentProps, useFitScale, useLoopingAutoScroll, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
 import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
 import { DEFAULT_SYMBOLS } from './meta';
+import { Sparkline } from '@ahzs645/graph-kit/react/Sparkline';
 
 interface StockQuotesConfig {
   apiUrl?: string;
@@ -107,42 +108,6 @@ function rangeLabel(range: StockQuotesConfig['range']): string {
     default:
       return '6M';
   }
-}
-
-function Sparkline({
-  points,
-  stroke,
-  fill,
-}: {
-  points: ChartPoint[];
-  stroke: string;
-  fill: string;
-}) {
-  if (points.length < 2) return null;
-
-  const width = 220;
-  const height = 96;
-  const values = points.map((point) => point.close);
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const range = max - min || 1;
-
-  const path = points
-    .map((point, index) => {
-      const x = (index / Math.max(points.length - 1, 1)) * width;
-      const y = height - ((point.close - min) / range) * height;
-      return `${index === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
-    })
-    .join(' ');
-
-  const area = `${path} L ${width} ${height} L 0 ${height} Z`;
-
-  return (
-    <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} className="w-full h-full">
-      <path d={area} fill={fill} />
-      <path d={path} fill="none" stroke={stroke} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
 }
 
 export default function StockQuotes({ config, theme }: WidgetComponentProps) {
@@ -349,7 +314,15 @@ export default function StockQuotes({ config, theme }: WidgetComponentProps) {
 
               <div className="mt-3 min-h-0 flex-1 overflow-hidden">
                 {showChart ? (
-                  <Sparkline points={chart} stroke={trendColor} fill={trendFill} />
+                  <Sparkline
+                    values={chart.map((point) => point.close)}
+                    width={220}
+                    height={96}
+                    color={trendColor}
+                    fill={trendFill}
+                    strokeWidth={3}
+                    className="h-full w-full"
+                  />
                 ) : (
                   <div
                     className="flex h-full items-center justify-center rounded-[16px]"

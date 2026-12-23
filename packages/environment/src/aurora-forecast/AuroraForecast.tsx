@@ -1,10 +1,12 @@
 'use client';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { WidgetComponentProps, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
 import { buildCacheKey, fetchJsonWithCache, buildProxyUrl } from '@firstform/campus-hub-widget-sdk';
 import { useAdaptiveFitScale } from '@firstform/campus-hub-widget-sdk';
 import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
 import { withFetchTimeout } from '../fetch-timeout';
+import { Timeline } from '@ahzs645/graph-kit/interactive/Timeline';
+import type { SeriesStyle, TimelineRow } from '@ahzs645/graph-kit/interactive/types';
 
 interface AuroraConfig {
   apiUrl?: string;
@@ -101,6 +103,34 @@ const MOCK_DATA: AuroraData = {
 // Aurora gradient colors for the background shimmer
 const AURORA_GRADIENT = 'linear-gradient(135deg, #064e3b 0%, #0f172a 30%, #1e1b4b 60%, #0f172a 100%)';
 
+const KP_AXIS = { ticks: [0, 3, 6, 9] };
+const HOUR_AXIS = {
+  time: true,
+  format: (time: number) => new Date(time).toISOString().slice(11, 16),
+};
+const KP_INSETS = { left: 18, right: 4, top: 6, bottom: 18 };
+const KP_TYPE = { fontSize: 11, stroke: 'rgb(255 255 255 / 0.6)' };
+const KP_SERIES: SeriesStyle[] = [
+  {
+    id: 'kp',
+    label: 'Kp',
+    kind: 'bar',
+    color: KP_LEVELS[0].color,
+    // Forecast periods are lighter than observed ones.
+    colorFor: (kp, row) => kpLevel(kp).color + (row.observed ? '' : '90'),
+  },
+];
+/** NOAA times are UTC, written without a zone. */
+const kpTimeline = (forecast: KpForecastRow[]): TimelineRow[] =>
+  forecast
+    .map((row) => ({
+      x: Date.parse(`${row.time.slice(0, 16).replace(' ', 'T')}Z`),
+      kp: row.kp,
+      observed: row.observed ? 1 : 0,
+    }))
+    .filter((row) => Number.isFinite(row.x))
+    .sort((a, b) => a.x - b.x);
+
 export default function AuroraForecast({
   config,
   theme,
@@ -174,6 +204,9 @@ export default function AuroraForecast({
   const current = live?.key === apiUrl ? live : null;
   const data: AuroraData | null = isDemo ? MOCK_DATA : current?.data ?? null;
   const lastUpdated = isDemo ? null : current?.updatedAt ?? null;
+
+  const forecast = data?.forecast;
+  const kpRows = useMemo(() => kpTimeline(forecast ?? []), [forecast]);
 
   if (!data) {
     return (
@@ -289,37 +322,21 @@ export default function AuroraForecast({
         {/* Forecast chart */}
         <div className="flex-1 min-h-0">
           <div className="text-xs text-white/40 mb-2">
-            {isLandscape ? '36-Hour Forecast' : 'Forecast'}
+            {isLandscape ? '36-Hour Kp Forecast · UTC' : 'Kp Forecast · UTC'}
           </div>
-          <div className="flex items-end gap-1 h-16">
-            {data.forecast.map((row, i) => {
-              const height = Math.max(8, (row.kp / barScale) * 100);
-              const rowLevel = kpLevel(row.kp);
-              const hour = row.time.split(' ')[1]?.substring(0, 5) ?? '';
-              return (
-                <div
-                  key={i}
-                  className="flex-1 flex flex-col items-center justify-end h-full"
-                >
-                  <div
-                    className="w-full rounded-t-sm transition-all"
-                    style={{
-                      height: `${height}%`,
-                      backgroundColor: row.observed
-                        ? rowLevel.color
-                        : `${rowLevel.color}60`,
-                      boxShadow: row.kp >= 4 ? `0 0 6px ${rowLevel.glow}` : 'none',
-                    }}
-                  />
-                  {i % 3 === 0 && (
-                    <div className="text-[8px] text-white/30 mt-1 leading-none">
-                      {hour}
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+          <Timeline
+            width={DW - 48}
+            height={90}
+            label={`Planetary K index, ${data.forecast.length} three-hour periods, highest ${maxForecastKp}`}
+            rows={kpRows}
+            series={KP_SERIES}
+            yDomain={[0, barScale]}
+            yAxis={KP_AXIS}
+            xAxis={HOUR_AXIS}
+            insets={KP_INSETS}
+            axisStyle={KP_TYPE}
+            interactive={false}
+          />
         </div>
 
         {/* Footer */}

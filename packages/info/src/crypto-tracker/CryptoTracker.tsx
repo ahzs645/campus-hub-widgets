@@ -4,6 +4,7 @@ import { WidgetComponentProps, DarkContainer, useWidgetPreview } from '@firstfor
 import { useFitScale } from '@firstform/campus-hub-widget-sdk';
 import { DotMatrixText, textToChars } from '@firstform/campus-hub-widget-sdk';
 import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { Sparkline } from '@ahzs645/graph-kit/react/Sparkline';
 
 interface CryptoTrackerConfig {
   apiUrl?: string;
@@ -74,42 +75,6 @@ function mixColors(base: string, target: string, weight: number): string {
     Math.round(start + (end - start) * clampedWeight);
 
   return `rgb(${mix(baseRgb.r, targetRgb.r)}, ${mix(baseRgb.g, targetRgb.g)}, ${mix(baseRgb.b, targetRgb.b)})`;
-}
-
-function Sparkline({ prices, strokeColor }: { prices: number[]; strokeColor: string }) {
-  if (!prices || prices.length < 2) return null;
-
-  const pts = prices.slice(-48);
-  const min = Math.min(...pts);
-  const max = Math.max(...pts);
-  const range = max - min || 1;
-
-  const points = pts
-    .map((p, i) => {
-      const x = (i / (pts.length - 1)) * CHART_WIDTH;
-      const y = CHART_HEIGHT - ((p - min) / range) * CHART_HEIGHT;
-      return `${x},${y}`;
-    })
-    .join(' ');
-
-  return (
-    <svg
-      viewBox={`0 0 ${CHART_WIDTH} ${CHART_HEIGHT}`}
-      width={CHART_WIDTH}
-      height={CHART_HEIGHT}
-      preserveAspectRatio="none"
-      style={{ opacity: 0.3 }}
-    >
-      <polyline
-        points={points}
-        fill="none"
-        stroke={strokeColor}
-        strokeWidth="1.5"
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
 }
 
 function formatPrice(price: number): string {
@@ -266,7 +231,13 @@ export default function CryptoTracker({ config, theme }: WidgetComponentProps) {
               {/* Sparkline behind */}
               {showSparkline && coin.sparkline_in_7d?.price && (
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <Sparkline prices={coin.sparkline_in_7d.price} strokeColor={sparklineColor} />
+                  <Sparkline
+                    values={coin.sparkline_in_7d.price.slice(-48)}
+                    width={CHART_WIDTH}
+                    height={CHART_HEIGHT}
+                    color={sparklineColor}
+                    style={{ opacity: 0.3 }}
+                  />
                 </div>
               )}
               {/* Dot-matrix price */}

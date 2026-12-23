@@ -7,6 +7,7 @@ import { buildCacheKey, fetchJsonWithCache, type WidgetComponentProps } from '@f
 import {
   EmptyState,
 } from '../shared/ui';
+import { Sparkline } from '@ahzs645/graph-kit/react/Sparkline';
 
 interface StocksConfig {
   apiUrl?: string;
@@ -50,22 +51,6 @@ function normalizeSymbols(value?: string) {
     .map((symbol) => symbol.trim().toUpperCase())
     .filter(Boolean)
     .slice(0, 8);
-}
-
-function buildLinePath(points: ChartPoint[], width: number, height: number) {
-  if (!points.length) return '';
-  const closes = points.map((point) => point.close);
-  const min = Math.min(...closes);
-  const max = Math.max(...closes);
-  const range = max - min || 1;
-
-  return points
-    .map((point, index) => {
-      const x = (index / Math.max(points.length - 1, 1)) * width;
-      const y = height - ((point.close - min) / range) * height;
-      return `${index === 0 ? 'M' : 'L'} ${x.toFixed(2)} ${y.toFixed(2)}`;
-    })
-    .join(' ');
 }
 
 export default function MacOSStocks({ config }: WidgetComponentProps) {
@@ -130,10 +115,6 @@ export default function MacOSStocks({ config }: WidgetComponentProps) {
       window.clearInterval(refresh);
     };
   }, [apiUrl, isDemo, range, selectedSymbol, symbols]);
-
-  const chartPath = data?.chart.length
-    ? buildLinePath(data.chart, 320, 120)
-    : '';
 
   if (!symbols.length) {
     return (
@@ -262,29 +243,15 @@ export default function MacOSStocks({ config }: WidgetComponentProps) {
             </div>
 
             <div className="flex flex-1 items-end justify-center">
-              {chartPath ? (
-                <svg viewBox="0 0 320 120" className="block h-28 w-full">
-                  <defs>
-                    <linearGradient id="macos-stocks-fill" x1="0" x2="0" y1="0" y2="1">
-                      <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.3" />
-                      <stop offset="20%" stopColor="#FFFFFF" stopOpacity="0.15" />
-                      <stop offset="50%" stopColor="#FFFFFF" stopOpacity="0.05" />
-                      <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
-                  <path
-                    d={`${chartPath} L 320 120 L 0 120 Z`}
-                    fill="url(#macos-stocks-fill)"
-                  />
-                  <path
-                    d={chartPath}
-                    fill="none"
-                    stroke="#FFFFFF"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+              {data && data.chart.length > 1 ? (
+                <Sparkline
+                  values={data.chart.map((point) => point.close)}
+                  width={320}
+                  height={120}
+                  color="#FFFFFF"
+                  fill
+                  className="h-28 w-full"
+                />
               ) : data ? (
                 <div className="flex h-28 items-center justify-center text-sm text-white/35">
                   History unavailable
