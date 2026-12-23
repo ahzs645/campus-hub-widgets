@@ -103,7 +103,7 @@ export default function MacOSTranslation({ config }: WidgetComponentProps) {
     padding: '3px 8px',
     borderRadius: 6,
     border: '1px solid rgba(0,0,0,0.25)',
-    background: 'linear-gradient(180deg, #6AB0F3 0%, #3B82D0 50%, #2E6DB8 100%)',
+    background: 'linear-gradient(180deg, #4A8FD4 0%, #2C6DB8 50%, #245B9C 100%)',
     color: '#FFF',
     cursor: 'pointer',
     boxShadow: '0 1px 3px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.3)',
@@ -121,7 +121,7 @@ export default function MacOSTranslation({ config }: WidgetComponentProps) {
       style={{
         fontFamily: font,
         background:
-          'linear-gradient(180deg, rgba(80,130,190,0.85) 0%, rgba(55,100,165,0.9) 50%, rgba(40,80,140,0.92) 100%)',
+          'linear-gradient(180deg, rgba(80,130,190,0.85) 0%, rgba(55,100,165,0.9) 50%, rgba(40,80,140,0.92) 100%), #16233a',
         boxShadow:
           '0 8px 24px rgba(0,0,0,0.24), inset 0 1px 0 rgba(255,255,255,0.18)',
       }}
@@ -156,7 +156,7 @@ export default function MacOSTranslation({ config }: WidgetComponentProps) {
           <span
             style={{
               fontSize: 12,
-              color: 'rgba(255,255,255,0.85)',
+              color: '#FFF',
               fontWeight: 500,
               textShadow: '0 1px 2px rgba(0,0,0,0.2)',
               whiteSpace: 'nowrap',
@@ -184,7 +184,7 @@ export default function MacOSTranslation({ config }: WidgetComponentProps) {
                 top: '50%',
                 transform: 'translateY(-50%)',
                 pointerEvents: 'none',
-                color: 'rgba(255,255,255,0.8)',
+                color: '#FFF',
                 fontSize: 8,
                 lineHeight: 1,
               }}
@@ -235,7 +235,7 @@ export default function MacOSTranslation({ config }: WidgetComponentProps) {
               padding: '3px 6px',
               borderRadius: 6,
               border: '1px solid rgba(0,0,0,0.25)',
-              background: 'linear-gradient(180deg, #6AB0F3 0%, #3B82D0 50%, #2E6DB8 100%)',
+              background: 'linear-gradient(180deg, #4A8FD4 0%, #2C6DB8 50%, #245B9C 100%)',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
@@ -250,7 +250,7 @@ export default function MacOSTranslation({ config }: WidgetComponentProps) {
           <span
             style={{
               fontSize: 12,
-              color: 'rgba(255,255,255,0.85)',
+              color: '#FFF',
               fontWeight: 500,
               textShadow: '0 1px 2px rgba(0,0,0,0.2)',
               whiteSpace: 'nowrap',
@@ -278,7 +278,7 @@ export default function MacOSTranslation({ config }: WidgetComponentProps) {
                 top: '50%',
                 transform: 'translateY(-50%)',
                 pointerEvents: 'none',
-                color: 'rgba(255,255,255,0.8)',
+                color: '#FFF',
                 fontSize: 8,
                 lineHeight: 1,
               }}
@@ -299,7 +299,7 @@ export default function MacOSTranslation({ config }: WidgetComponentProps) {
             borderRadius: 8,
             border: '1px solid rgba(0,0,0,0.08)',
             background: 'rgba(255,255,255,0.85)',
-            color: loading ? 'rgba(0,0,0,0.4)' : '#1A1A1A',
+            color: loading ? 'rgba(0,0,0,0.65)' : '#1A1A1A',
             minHeight: 56,
             maxHeight: '100%',
             fontFamily: font,
@@ -311,15 +311,15 @@ export default function MacOSTranslation({ config }: WidgetComponentProps) {
           }}
         >
           {loading ? (
-            <span style={{ fontStyle: 'italic', color: 'rgba(0,0,0,0.35)' }}>
+            <span style={{ fontStyle: 'italic', color: 'rgba(0,0,0,0.65)' }}>
               Translating...
             </span>
           ) : error ? (
-            <span style={{ color: '#C44' }}>{error}</span>
+            <span style={{ color: '#A82A2A' }}>{error}</span>
           ) : translatedText ? (
             translatedText
           ) : (
-            <span style={{ color: 'rgba(0,0,0,0.25)' }}>Translation</span>
+            <span style={{ color: 'rgba(0,0,0,0.65)' }}>Translation</span>
           )}
         </div>
       </div>

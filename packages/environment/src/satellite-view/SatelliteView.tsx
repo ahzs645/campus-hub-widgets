@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { WidgetComponentProps, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
+import { WidgetComponentProps, useWidgetPreview, DARK_SURFACE } from '@firstform/campus-hub-widget-sdk';
 import { useAdaptiveFitScale, ThemedContainer } from '@firstform/campus-hub-widget-sdk';
 import { createDemoImage, DemoBadge, SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
 
@@ -225,6 +225,7 @@ export default function SatelliteView({ config, theme }: WidgetComponentProps) {
               bottom: 0,
               left: 0,
               right: 0,
+              ...DARK_SURFACE,
               background: 'linear-gradient(transparent, rgba(0,0,0,0.7))',
               padding: `${overlayPadTop}px ${overlayPadX}px ${overlayPadBottom}px`,
             }}
@@ -249,7 +250,7 @@ export default function SatelliteView({ config, theme }: WidgetComponentProps) {
                   {displayLabel}
                 </div>
                 <div
-                  className="text-white/60"
+                  className="text-white/80"
                   style={{
                     fontSize: metaSize,
                     lineHeight: 1.2,
@@ -260,8 +261,9 @@ export default function SatelliteView({ config, theme }: WidgetComponentProps) {
                 </div>
               </div>
               <div
-                className="text-white/35 leading-tight"
+                className="text-white/90 leading-tight"
                 style={{
+                  textShadow: '0 1px 4px rgba(0,0,0,0.6)',
                   fontSize: sourceSize,
                   textAlign: 'right',
                   maxWidth: compact ? viewportWidth * 0.42 : viewportWidth * 0.34,

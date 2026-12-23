@@ -2,7 +2,7 @@
 import { DemoBadge } from '@firstform/campus-hub-widgets-shared';
 import { useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
 import { useEffect, useState } from 'react';
-import { WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
+import { DARK_SURFACE, WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
 import { AppIcon } from '@firstform/campus-hub-widget-sdk';
 
 interface WebConfig {
@@ -20,7 +20,7 @@ function WebDemo({ theme }: { theme: WidgetComponentProps['theme'] }) {
       }}
     >
       <DemoBadge />
-      <div className="h-full overflow-hidden rounded-[28px] border border-slate-200/80 bg-white shadow-2xl">
+      <div className="h-full overflow-hidden rounded-[28px] border border-slate-200/80 bg-[#fff] shadow-2xl">
         <div
           className="grid gap-4 p-5 text-slate-900"
           style={{
@@ -28,9 +28,9 @@ function WebDemo({ theme }: { theme: WidgetComponentProps['theme'] }) {
             gridTemplateColumns: '1.2fr 0.8fr',
           }}
         >
-          <div className="flex min-w-0 flex-col justify-between rounded-[24px] bg-slate-950 p-5 text-white">
+          <div className="flex min-w-0 flex-col justify-between rounded-[24px] bg-slate-950 p-5 text-white" style={DARK_SURFACE}>
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/45">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/70">
                 Sample Web Embed
               </div>
               <div className="inline-flex rounded-full bg-emerald-400/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-300">
@@ -39,12 +39,12 @@ function WebDemo({ theme }: { theme: WidgetComponentProps['theme'] }) {
               <div className="mt-4 text-2xl font-semibold leading-tight">
                 Tonight&apos;s campus events are ready to publish.
               </div>
-              <div className="mt-3 text-sm leading-relaxed text-white/65">
+              <div className="mt-3 text-sm leading-relaxed text-white/70">
                 Pull web content into signage layouts with a live embedded page preview.
               </div>
             </div>
             <div className="mt-4 flex gap-2">
-              <span className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-950">
+              <span className="rounded-full bg-[#fff] px-3 py-1.5 text-xs font-semibold text-slate-950">
                 View schedule
               </span>
               <span className="rounded-full border border-white/15 px-3 py-1.5 text-xs font-semibold text-white/70">
@@ -55,23 +55,23 @@ function WebDemo({ theme }: { theme: WidgetComponentProps['theme'] }) {
 
           <div className="flex flex-col gap-3">
             <div className="rounded-[22px] border border-slate-200 bg-slate-50 p-4">
-              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
                 Quick Stats
               </div>
               <div className="mt-3 grid grid-cols-2 gap-3">
-                <div className="rounded-2xl bg-white p-3 shadow-sm">
-                  <div className="text-[11px] text-slate-400">Open rooms</div>
+                <div className="rounded-2xl bg-[#fff] p-3 shadow-sm">
+                  <div className="text-[11px] text-slate-500">Open rooms</div>
                   <div className="mt-1 text-xl font-semibold text-slate-900">14</div>
                 </div>
-                <div className="rounded-2xl bg-white p-3 shadow-sm">
-                  <div className="text-[11px] text-slate-400">Check-ins</div>
+                <div className="rounded-2xl bg-[#fff] p-3 shadow-sm">
+                  <div className="text-[11px] text-slate-500">Check-ins</div>
                   <div className="mt-1 text-xl font-semibold text-slate-900">238</div>
                 </div>
               </div>
             </div>
 
-            <div className="flex-1 rounded-[22px] border border-slate-200 bg-white p-4 shadow-sm">
-              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-400">
+            <div className="flex-1 rounded-[22px] border border-slate-200 bg-[#fff] p-4 shadow-sm">
+              <div className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
                 Featured
               </div>
               <div className="mt-3 space-y-3">
@@ -165,7 +165,7 @@ export default function Web({ config, theme }: WidgetComponentProps) {
       >
         <AppIcon name="globe" className="w-9 h-9 mb-3 text-white/70" />
         <span className="text-white/70 text-sm">No URL configured</span>
-        <span className="text-white/50 text-xs mt-1">Add a web URL in settings</span>
+        <span className="text-white/70 text-xs mt-1">Add a web URL in settings</span>
       </div>
     );
   }

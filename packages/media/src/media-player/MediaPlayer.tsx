@@ -1,6 +1,6 @@
 import { createDemoImage } from '@firstform/campus-hub-widgets-shared';
 import { useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
-import { WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
+import { DARK_SURFACE, themeTone, WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
 import { AppIcon } from '@firstform/campus-hub-widget-sdk';
 
 interface MediaPlayerConfig {
@@ -36,7 +36,8 @@ function MediaPlayerDemo({
     <div
       className="h-full w-full p-6 text-white"
       style={{
-        background: `linear-gradient(155deg, ${theme.primary}dd 0%, ${theme.background} 88%)`,
+        // At the dark look's strength a light display would have dark text on brand colour here.
+        background: `linear-gradient(155deg, ${theme.primary}${themeTone(theme) === 'dark' ? 'dd' : '33'} 0%, ${theme.background} 88%)`,
       }}
     >
       <div className="flex h-full flex-col rounded-[30px] border border-white/10 bg-black/25 p-5 shadow-2xl backdrop-blur-sm">
@@ -59,7 +60,7 @@ function MediaPlayerDemo({
                 </div>
                 <div>
                   <div className="text-lg font-semibold">Campus Morning Mix</div>
-                  <div className="mt-1 text-sm text-white/60">
+                  <div className="mt-1 text-sm text-white/70">
                     Sample audio layout
                   </div>
                 </div>
@@ -69,7 +70,7 @@ function MediaPlayerDemo({
             <>
               <img src={MEDIA_PLAYER_DEMO_IMAGE} alt="Sample media artwork" className="h-full w-full object-cover" />
               <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/10" />
-              <div className="pointer-events-none absolute left-4 top-4 rounded-full border border-white/12 bg-black/30 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/75">
+              <div className="pointer-events-none absolute left-4 top-4 rounded-full border border-white/12 bg-black/60 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/90" style={DARK_SURFACE}>
                 Demo · Video layout
               </div>
             </>
@@ -81,13 +82,13 @@ function MediaPlayerDemo({
             <div className="text-sm font-semibold">
               {isAudio ? 'Orientation Radio' : 'Campus Courtyard Loop'}
             </div>
-            <div className="mt-1 flex flex-wrap gap-2 text-[11px] text-white/60">
+            <div className="mt-1 flex flex-wrap gap-2 text-[11px] text-white/80">
               <span>{autoplay ? 'Autoplay on' : 'Tap to play'}</span>
               <span>{muted ? 'Muted' : 'Sound on'}</span>
               {controls ? <span>Controls visible</span> : null}
             </div>
           </div>
-          <div className="text-xs font-mono text-white/55">
+          <div className="text-xs font-mono text-white/70">
             {isAudio ? '02:48' : '01:32'}
           </div>
         </div>
@@ -141,7 +142,7 @@ export default function MediaPlayer({ config, theme }: WidgetComponentProps) {
           className="w-9 h-9 mb-3 text-white/70"
         />
         <span className="text-white/70 text-sm">No media configured</span>
-        <span className="text-white/50 text-xs mt-1">Add a media URL in settings</span>
+        <span className="text-white/70 text-xs mt-1">Add a media URL in settings</span>
       </div>
     );
   }

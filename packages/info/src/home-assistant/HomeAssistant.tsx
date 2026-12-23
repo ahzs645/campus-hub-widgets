@@ -1,8 +1,8 @@
 'use client';
 import { useState, useEffect, useCallback, useRef, type Ref } from 'react';
-import { type WidgetComponentProps, useLoopingAutoScroll, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
+import { mixColors, type WidgetComponentProps, useLoopingAutoScroll, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
 import { createSignalingClient, type SignalingClient } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, fadedInk, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 interface HAEntityState {
   entity_id: string;
@@ -50,11 +50,16 @@ function timeoutSignal(ms: number): AbortSignal | undefined {
 
 type HALayout = NonNullable<HAWidgetConfig['layout']>;
 
-function DemoBadge({ accent }: { accent: string }) {
+type Theme = WidgetComponentProps['theme'];
+
+/** The accent as text on an entity card. */
+const cardAccent = (theme: Theme) => tintOn(layerOn(theme, theme.primary, '20'), theme.accent);
+
+function DemoBadge({ theme }: { theme: Theme }) {
   return (
     <span
       className="pointer-events-none absolute right-2 top-2 z-10 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
-      style={{ backgroundColor: `${accent}26`, color: accent }}
+      style={{ backgroundColor: `${theme.accent}26`, color: tintOn(mixColors(theme.accent, layerOn(theme, theme.primary, '20'), 0.15), theme.accent) }}
     >
       Demo
     </span>
@@ -129,12 +134,12 @@ function SensorEntity({ entity, theme }: { entity: HAEntityState; theme: WidgetC
     <div className="flex items-center gap-3 p-3 rounded-lg" style={{ backgroundColor: `${theme.primary}20` }}>
       <div className="text-2xl shrink-0">{icon}</div>
       <div className="flex-1 min-w-0">
-        <div className="text-xs text-white/50 truncate">{name}</div>
-        <div className="text-xl font-bold" style={{ color: theme.accent }}>
+        <div className="text-xs text-white/70 truncate">{name}</div>
+        <div className="text-xl font-bold" style={{ color: cardAccent(theme) }}>
           {entity.state}{unit ? ` ${unit}` : ''}
         </div>
         {deviceClass && (
-          <div className="text-[10px] text-white/30 capitalize">{deviceClass}</div>
+          <div className="text-[10px] text-white/70 capitalize">{deviceClass}</div>
         )}
       </div>
     </div>
@@ -160,13 +165,13 @@ function PrinterEntity({ entity, theme }: { entity: HAEntityState; theme: Widget
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span className="text-xl">🖨️</span>
-          <span className="text-xs text-white/50 truncate">{name}</span>
+          <span className="text-xs text-white/70 truncate">{name}</span>
         </div>
         <span
           className="text-[10px] px-2 py-0.5 rounded-full font-medium capitalize"
           style={{
-            backgroundColor: isPrinting ? `${theme.accent}30` : 'rgba(255,255,255,0.1)',
-            color: isPrinting ? theme.accent : 'rgba(255,255,255,0.5)',
+            backgroundColor: isPrinting ? `${theme.accent}30` : fadedInk(10),
+            color: isPrinting ? tintOn(mixColors(theme.accent, layerOn(theme, theme.primary, '20'), 0.19), theme.accent) : fadedInk(75),
           }}
         >
           {state}
@@ -185,7 +190,7 @@ function PrinterEntity({ entity, theme }: { entity: HAEntityState; theme: Widget
               style={{ width: `${Math.min(100, progress)}%`, backgroundColor: theme.accent }}
             />
           </div>
-          <div className="flex justify-between text-xs text-white/40">
+          <div className="flex justify-between text-xs text-white/70">
             <span>{progress.toFixed(1)}%</span>
             {timeRemaining && <span>{timeRemaining} remaining</span>}
           </div>
@@ -211,14 +216,14 @@ function MediaPlayerEntity({ entity, theme }: { entity: HAEntityState; theme: Wi
           <div className="text-2xl shrink-0">🎵</div>
         )}
         <div className="flex-1 min-w-0">
-          <div className="text-xs text-white/50 truncate">{name}</div>
+          <div className="text-xs text-white/70 truncate">{name}</div>
           {mediaTitle ? (
             <>
               <div className="text-sm font-medium text-white/90 truncate">{mediaTitle}</div>
-              {mediaArtist && <div className="text-xs text-white/40 truncate">{mediaArtist}</div>}
+              {mediaArtist && <div className="text-xs text-white/70 truncate">{mediaArtist}</div>}
             </>
           ) : (
-            <div className="text-sm text-white/50 capitalize">{state}</div>
+            <div className="text-sm text-white/70 capitalize">{state}</div>
           )}
         </div>
       </div>
@@ -235,17 +240,17 @@ function BinarySensorEntity({ entity, theme }: { entity: HAEntityState; theme: W
     <div className="flex items-center gap-3 p-3 rounded-lg" style={{ backgroundColor: `${theme.primary}20` }}>
       <div className="text-2xl shrink-0">{icon}</div>
       <div className="flex-1 min-w-0">
-        <div className="text-xs text-white/50 truncate">{name}</div>
+        <div className="text-xs text-white/70 truncate">{name}</div>
         <div
           className="text-sm font-bold"
-          style={{ color: isOn ? theme.accent : 'rgba(255,255,255,0.3)' }}
+          style={{ color: isOn ? cardAccent(theme) : fadedInk(70) }}
         >
           {isOn ? 'On' : 'Off'}
         </div>
       </div>
       <div
         className="w-3 h-3 rounded-full shrink-0"
-        style={{ backgroundColor: isOn ? theme.accent : 'rgba(255,255,255,0.15)' }}
+        style={{ backgroundColor: isOn ? theme.accent : fadedInk(15) }}
       />
     </div>
   );
@@ -268,7 +273,7 @@ function CameraEntity({ entity, theme }: { entity: HAEntityState; theme: WidgetC
           <span className="text-4xl">📷</span>
         </div>
       )}
-      <div className="px-3 py-2 text-xs text-white/50 truncate">{name}</div>
+      <div className="px-3 py-2 text-xs text-white/70 truncate">{name}</div>
     </div>
   );
 }
@@ -281,7 +286,7 @@ function GenericEntity({ entity, theme }: { entity: HAEntityState; theme: Widget
     <div className="flex items-center gap-3 p-3 rounded-lg" style={{ backgroundColor: `${theme.primary}20` }}>
       <div className="text-2xl shrink-0">{icon}</div>
       <div className="flex-1 min-w-0">
-        <div className="text-xs text-white/50 truncate">{name}</div>
+        <div className="text-xs text-white/70 truncate">{name}</div>
         <div className="text-sm font-medium text-white/80 capitalize">{entity.state}</div>
       </div>
     </div>
@@ -520,7 +525,7 @@ function HomeAssistantWidget({ config, theme }: WidgetComponentProps) {
   if (isUnconfigured) {
     return (
       <div className="relative h-full w-full">
-        <DemoBadge accent={theme.accent} />
+        <DemoBadge theme={theme} />
         <EntityLayout entities={DEMO_ENTITIES} layout={layout} theme={theme} listRef={listRef} />
       </div>
     );
@@ -537,7 +542,7 @@ function HomeAssistantWidget({ config, theme }: WidgetComponentProps) {
       <div className="h-full w-full flex items-center justify-center p-4">
         <div className="text-center space-y-2">
           <div className="text-2xl animate-pulse">🏠</div>
-          <div className="text-xs text-white/40">
+          <div className="text-xs text-white/70">
             {mode === 'http' ? 'Loading Home Assistant data...' : 'Connecting to Home Assistant...'}
           </div>
         </div>
@@ -554,7 +559,7 @@ function HomeAssistantWidget({ config, theme }: WidgetComponentProps) {
       <div className="h-full w-full flex items-center justify-center p-4">
         <div className="text-center space-y-2">
           <div className="text-2xl">🏠</div>
-          <div className="text-xs text-white/40">Waiting for entity data...</div>
+          <div className="text-xs text-white/70">Waiting for entity data...</div>
         </div>
       </div>
     );

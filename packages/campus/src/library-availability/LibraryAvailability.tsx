@@ -1,8 +1,8 @@
 'use client';
-import { useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
+import { useWidgetPreview, mixColors, themeTone } from '@firstform/campus-hub-widget-sdk';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildProxyUrl, createLibCalAvailabilityFormData, getCorsProxyUrl, normalizeSourcePayload, resolveSourceAdapter, WidgetComponentProps, type LibCalGridResponse, type LibCalSlot } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 import { ROOM_MAP, roomSortValue, type RoomInfo } from './libraryAvailabilityRooms';
 
 type DisplayMode = 'grid' | 'calendar' | 'cards';
@@ -83,7 +83,7 @@ const SLOT_MINUTES = 30;
 const FETCH_TIMEOUT_MS = 15_000;
 
 const HATCH_BG =
-  'repeating-linear-gradient(-45deg, rgba(255,255,255,0.08), rgba(255,255,255,0.08) 2px, rgba(255,255,255,0.02) 2px, rgba(255,255,255,0.02) 6px)';
+  'repeating-linear-gradient(-45deg, color-mix(in srgb, var(--widget-ink) 8%, transparent), color-mix(in srgb, var(--widget-ink) 8%, transparent) 2px, color-mix(in srgb, var(--widget-ink) 2%, transparent) 2px, color-mix(in srgb, var(--widget-ink) 2%, transparent) 6px)';
 
 const DAY_SHORT_FORMAT = new Intl.DateTimeFormat('en-US', {
   weekday: 'short',
@@ -796,6 +796,14 @@ export default function LibraryAvailability({
     ? 'Booked slots count as unavailable.'
     : 'Booked slots shown as unavailable. Rooms not in the grid default to fully unavailable.';
 
+  const dark = themeTone(theme) === 'dark';
+  const surface = layerOn(theme, theme.primary, '30');
+  const accent = tintOn(surface, theme.accent);
+  // The panel sits back from the gradient: darker on a dark display, lighter on a light one.
+  const panel = mixColors(dark ? '#000000' : '#ffffff', surface, dark ? 0.2 : 0.4);
+  const openText = tintOn(mixColors('#22c55e', panel, 0.18), dark ? '#6ee7b7' : '#047857', 4.8);
+  const fullText = tintOn(mixColors('#ef4444', panel, 0.2), dark ? '#fca5a5' : '#b91c1c', 4.8);
+
   return (
     <div
       ref={containerRef}
@@ -809,19 +817,19 @@ export default function LibraryAvailability({
           <h3
             className={`font-bold leading-tight ${compactMode ? 'line-clamp-2' : ''}`}
             style={{
-              color: theme.accent,
+              color: accent,
               fontSize: compactMode ? `${compactTitleSize}px` : undefined,
             }}
           >
             {title}
             {isDemo && (
-              <span className="ml-2 inline-block rounded-full bg-white/10 px-2 py-0.5 align-middle text-xs font-normal text-white/50">
+              <span className="ml-2 inline-block rounded-full bg-white/10 px-2 py-0.5 align-middle text-xs font-normal text-white/70">
                 Demo
               </span>
             )}
           </h3>
           <p
-            className={`text-white/65 mt-1 ${compactMode ? 'line-clamp-2' : ''}`}
+            className={`text-white/80 mt-1 ${compactMode ? 'line-clamp-2' : ''}`}
             style={{
               fontSize: compactMode ? `${compactDescriptionSize}px` : undefined,
             }}
@@ -832,7 +840,7 @@ export default function LibraryAvailability({
 
         {compactMode ? (
           <div
-            className="flex flex-wrap gap-x-3 gap-y-1 text-white/60"
+            className="flex flex-wrap gap-x-3 gap-y-1 text-white/80"
             style={{ fontSize: `${compactMetaSize}px` }}
           >
             {pageSummary ? <span>{pageSummary}</span> : null}
@@ -840,7 +848,7 @@ export default function LibraryAvailability({
             <span>{updatedText}</span>
           </div>
         ) : (
-          <div className="text-right text-[11px] md:text-xs text-white/60 whitespace-nowrap">
+          <div className="text-right text-[11px] md:text-xs text-white/80 whitespace-nowrap">
             <div>{pageSummary}</div>
             <div>{pageCountText}</div>
             <div>{updatedText}</div>
@@ -849,26 +857,26 @@ export default function LibraryAvailability({
       </div>
 
       {response?.windowEnd && (
-        <div className="rounded-lg px-3 py-2 text-xs border" style={{ borderColor: `${theme.accent}66`, backgroundColor: `${theme.accent}1a`, color: theme.accent }}>
+        <div className="rounded-lg px-3 py-2 text-xs border" style={{ borderColor: `${theme.accent}66`, backgroundColor: `${theme.accent}1a`, color: tintOn(mixColors(theme.accent, surface, 0.1), theme.accent) }}>
           Requested range touches the LibCal booking window limit (`windowEnd: true`).
         </div>
       )}
 
       {loading && !response && (
-        <div className="flex-1 rounded-xl border border-white/15 bg-black/25 flex items-center justify-center text-white/70 text-sm">
+        <div className={`flex-1 rounded-xl border border-white/15 ${dark ? 'bg-black/25' : 'bg-[#fff]/40'} flex items-center justify-center text-white/70 text-sm`}>
           Loading live room availability…
         </div>
       )}
 
       {isUnavailable && (
-        <div className="flex-1 min-h-0 rounded-xl border border-white/15 bg-black/25">
+        <div className={`flex-1 min-h-0 rounded-xl border border-white/15 ${dark ? 'bg-black/25' : 'bg-[#fff]/40'}`}>
           <SourceUnavailable label="Room availability" detail={error} />
         </div>
       )}
 
       {response && activePage && (
         <div
-          className="flex-1 min-h-0 rounded-xl border border-white/15 bg-black/20 p-2 md:p-3 overflow-hidden"
+          className={`flex-1 min-h-0 rounded-xl border border-white/15 ${dark ? 'bg-black/20' : 'bg-[#fff]/40'} p-2 md:p-3 overflow-hidden`}
           style={{ padding: compactMode ? '10px' : undefined }}
         >
           {activePage.kind === 'compact' && (
@@ -927,7 +935,7 @@ export default function LibraryAvailability({
                         className="rounded-full px-2 py-1 text-white/70"
                         style={{
                           fontSize: `${badgeTextSize}px`,
-                          backgroundColor: 'rgba(255,255,255,0.06)',
+                          backgroundColor: 'color-mix(in srgb, var(--widget-ink) 6%, transparent)',
                         }}
                       >
                         {day?.shortLabel ?? ''} · {describeRoomRange(activePage.roomStart, activePage.roomEnd)}
@@ -936,7 +944,7 @@ export default function LibraryAvailability({
 
                     <div
                       className="rounded-lg px-3 py-2.5 mb-2"
-                      style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}
+                      style={{ backgroundColor: 'color-mix(in srgb, var(--widget-ink) 5%, transparent)' }}
                     >
                       <div
                         className="text-white/90 font-semibold"
@@ -945,7 +953,7 @@ export default function LibraryAvailability({
                         {openingsCount} of {roomCards.length} rooms currently have openings
                       </div>
                       <div
-                        className="text-white/60 mt-1"
+                        className="text-white/80 mt-1"
                         style={{ fontSize: `${cardMetaSize}px` }}
                       >
                         {day?.longLabel ?? ''} summary with next available window per room.
@@ -957,7 +965,7 @@ export default function LibraryAvailability({
                         <div
                           key={`compact-room-${room.id}`}
                           className="rounded-lg border border-white/12 p-3 flex flex-col gap-2"
-                          style={{ backgroundColor: 'rgba(255,255,255,0.04)' }}
+                          style={{ backgroundColor: 'color-mix(in srgb, var(--widget-ink) 4%, transparent)' }}
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0">
@@ -968,7 +976,7 @@ export default function LibraryAvailability({
                                 {room.name}
                               </div>
                               <div
-                                className="text-white/55"
+                                className="text-white/70"
                                 style={{ fontSize: `${cardMetaSize}px` }}
                               >
                                 {room.capacity ? `${room.capacity} seats` : 'Capacity n/a'}
@@ -984,8 +992,8 @@ export default function LibraryAvailability({
                                     : 'rgba(239,68,68,0.18)',
                                 color:
                                   metrics.openCount > 0
-                                    ? 'rgb(187 247 208)'
-                                    : 'rgb(254 202 202)',
+                                    ? openText
+                                    : fullText,
                               }}
                             >
                               {metrics.openCount > 0 ? `${Math.round(metrics.ratio * 100)}% free` : 'Full'}
@@ -1081,10 +1089,10 @@ export default function LibraryAvailability({
                       <Fragment key={`grid-room-${room.id}`}>
                         <div
                           className="px-2 text-[11px] md:text-xs text-white/80 flex items-center justify-between rounded-sm"
-                          style={{ backgroundColor: 'rgba(255,255,255,0.04)' }}
+                          style={{ backgroundColor: 'color-mix(in srgb, var(--widget-ink) 4%, transparent)' }}
                         >
                           <span className="truncate">{room.name}</span>
-                          <span className="text-white/50 text-[10px]">{room.capacity ? `(${room.capacity})` : ''}</span>
+                          <span className="text-white/70 text-[10px]">{room.capacity ? `(${room.capacity})` : ''}</span>
                         </div>
 
                         {Array.from({ length: activePage.slotEnd - activePage.slotStart }, (_, idx) => {
@@ -1139,10 +1147,10 @@ export default function LibraryAvailability({
                   <Fragment key={`calendar-room-${room.id}`}>
                     <div
                       className="rounded-md p-2 text-xs text-white/80"
-                      style={{ backgroundColor: 'rgba(255,255,255,0.05)' }}
+                      style={{ backgroundColor: 'color-mix(in srgb, var(--widget-ink) 5%, transparent)' }}
                     >
                       <div className="font-semibold truncate">{room.name}</div>
-                      <div className="text-white/55 mt-0.5">{room.capacity ? `${room.capacity} seats` : 'Capacity n/a'}</div>
+                      <div className="text-white/70 mt-0.5">{room.capacity ? `${room.capacity} seats` : 'Capacity n/a'}</div>
                     </div>
 
                     {dayMeta.slice(activePage.dayStart, activePage.dayEnd).map((day, dayOffset) => {
@@ -1198,18 +1206,18 @@ export default function LibraryAvailability({
                       <div
                         key={`${room.id}-card`}
                         className="rounded-lg border border-white/15 p-2.5 flex flex-col"
-                        style={{ backgroundColor: 'rgba(255,255,255,0.04)' }}
+                        style={{ backgroundColor: 'color-mix(in srgb, var(--widget-ink) 4%, transparent)' }}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <div className="text-sm font-semibold text-white truncate">{room.name}</div>
-                            <div className="text-[11px] text-white/60">{room.capacity ? `${room.capacity} seats` : 'Capacity n/a'}</div>
+                            <div className="text-[11px] text-white/80">{room.capacity ? `${room.capacity} seats` : 'Capacity n/a'}</div>
                           </div>
                           <span
                             className="text-[10px] px-2 py-1 rounded-full"
                             style={{
                               backgroundColor: metrics.openCount > 0 ? 'rgba(34,197,94,0.18)' : 'rgba(239,68,68,0.2)',
-                              color: metrics.openCount > 0 ? 'rgb(110 231 183)' : 'rgb(252 165 165)',
+                              color: metrics.openCount > 0 ? openText : fullText,
                             }}
                           >
                             {metrics.openCount > 0 ? 'Openings' : 'Full'}
@@ -1219,7 +1227,7 @@ export default function LibraryAvailability({
                         <div className="mt-2 text-xs text-white/80">
                           {Math.round(metrics.ratio * 100)}% free · {freeHours.toFixed(1)} hrs open
                         </div>
-                        <div className="text-[11px] text-white/65 mt-1 line-clamp-1">
+                        <div className="text-[11px] text-white/80 mt-1 line-clamp-1">
                           {nextWindow ? `Next: ${formatRange(nextWindow, openHour)}` : 'No confirmed opening today'}
                         </div>
 
@@ -1254,7 +1262,7 @@ export default function LibraryAvailability({
       )}
 
       {error && response && (
-        <div className="text-[11px] md:text-xs text-red-200/85">Last refresh error: {error}</div>
+        <div className="text-[11px] md:text-xs" style={{ color: tintOn(surface, dark ? '#fecaca' : '#b91c1c') }}>Last refresh error: {error}</div>
       )}
     </div>
   );

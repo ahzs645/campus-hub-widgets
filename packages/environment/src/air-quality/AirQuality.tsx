@@ -1,9 +1,9 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
-import { WidgetComponentProps, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
+import { WidgetComponentProps, useWidgetPreview, readableText } from '@firstform/campus-hub-widget-sdk';
 import { buildCacheKey, buildProxyUrl, fetchJsonWithCache, fetchTextWithCache } from '@firstform/campus-hub-widget-sdk';
 import { useAdaptiveFitScale, ThemedContainer } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 import { withFetchTimeout } from '../fetch-timeout';
 
 interface AirQualityConfig {
@@ -94,6 +94,8 @@ const MOCK_DATA: AqiData = {
 
 export default function AirQuality({ config, theme }: WidgetComponentProps) {
   const aqConfig = config as AirQualityConfig | undefined;
+  const surface = layerOn(theme, theme.primary, '20');
+  const accent = tintOn(surface, theme.accent);
   const preview = useWidgetPreview();
   const apiUrl = aqConfig?.apiUrl?.trim() || '';
   const dataSource = aqConfig?.dataSource ?? 'waqi';
@@ -217,7 +219,7 @@ export default function AirQuality({ config, theme }: WidgetComponentProps) {
         {error ? (
           <SourceUnavailable label="Air quality" detail={error} />
         ) : (
-          <div className="text-sm text-white/50">Loading air quality…</div>
+          <div className="text-sm text-white/70">Loading air quality…</div>
         )}
       </ThemedContainer>
     );
@@ -254,9 +256,9 @@ export default function AirQuality({ config, theme }: WidgetComponentProps) {
       >
         {/* Header */}
         <div className={`flex items-center gap-2 text-sm font-medium mb-1 ${!isLandscape ? 'justify-center' : ''}`}>
-          <span className="opacity-70 truncate" style={{ color: theme.accent }}>{data.station ?? 'Air Quality'}</span>
+          <span className="truncate" style={{ color: accent }}>{data.station ?? 'Air Quality'}</span>
           {isDemo && (
-            <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/50">Demo</span>
+            <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/70">Demo</span>
           )}
         </div>
 
@@ -266,13 +268,13 @@ export default function AirQuality({ config, theme }: WidgetComponentProps) {
             className="w-20 h-20 rounded-2xl flex items-center justify-center flex-shrink-0"
             style={{ backgroundColor: data.color }}
           >
-            <span className="text-3xl font-bold" style={{ color: data.textColor }}>
+            <span className="text-3xl font-bold" style={{ color: readableText(data.color, data.textColor) }}>
               {data.value}
             </span>
           </div>
           <div>
             <div className="text-2xl font-bold text-white leading-tight">{data.label}</div>
-            <div className="text-sm text-white/50 mt-0.5">
+            <div className="text-sm text-white/70 mt-0.5">
               {scaleLabel} Scale{data.dominantPollutant ? ` \u2022 ${data.dominantPollutant.toUpperCase()}` : ''}
             </div>
           </div>
@@ -296,16 +298,16 @@ export default function AirQuality({ config, theme }: WidgetComponentProps) {
               width: 0,
             }}
           >
-            <div className="w-3 h-3 bg-white rounded-full border-2 border-gray-800 mx-auto" />
+            <div className="w-3 h-3 bg-[#fff] rounded-full border-2 border-gray-800 mx-auto" />
           </div>
         </div>
 
         {/* Pollutant breakdown */}
         {pollutants.length > 0 && (
-          <div className={`flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/60 ${!isLandscape ? 'justify-center' : ''}`}>
+          <div className={`flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/80 ${!isLandscape ? 'justify-center' : ''}`}>
             {pollutants.map((p) => (
               <div key={p.key} className="flex items-center gap-1">
-                <span className="font-medium text-white/40">{p.label}</span>
+                <span className="font-medium text-white/70">{p.label}</span>
                 <span>{typeof p.value === 'number' ? p.value.toFixed(1) : p.value}</span>
               </div>
             ))}
@@ -314,12 +316,12 @@ export default function AirQuality({ config, theme }: WidgetComponentProps) {
 
         {/* Error */}
         {error && (
-          <div className="mt-2 text-sm text-red-400 truncate">{error}</div>
+          <div className="mt-2 text-sm truncate" style={{ color: tintOn(surface, '#f87171') }}>{error}</div>
         )}
 
         {/* Last updated */}
         {lastUpdated && !error && (
-          <div className="mt-auto text-sm text-white/40">
+          <div className="mt-auto text-sm text-white/70">
             Updated {lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
           </div>
         )}

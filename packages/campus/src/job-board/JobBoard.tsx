@@ -1,5 +1,5 @@
 'use client';
-import { useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
+import { useWidgetPreview, readableText } from '@firstform/campus-hub-widget-sdk';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import QRCodeLib from 'qrcode';
 import { WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
@@ -12,7 +12,7 @@ import {
   SectionHeader,
   MarqueeText,
 } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 interface JobPosting {
   id: string | number;
@@ -294,15 +294,15 @@ export default function JobBoard({
         <div className={`font-semibold text-white leading-snug line-clamp-2 ${grow ? 'text-2xl' : 'text-xl'}`}>
           {job.title}
         </div>
-        <div className={`opacity-90 flex items-center gap-3 mt-2 flex-shrink-0 min-w-0 ${grow ? 'text-lg' : 'text-base'}`}>
+        <div className={`flex items-center gap-3 mt-2 flex-shrink-0 min-w-0 ${grow ? 'text-lg' : 'text-base'}`}>
           <span
             className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide flex-shrink-0"
-            style={{ backgroundColor: style.bg, color: style.text }}
+            style={{ backgroundColor: style.bg, color: readableText(style.bg, style.text, 4.5) }}
           >
             {formatType(job.type)}
           </span>
           {job.department && (
-            <span className="text-white/60 flex items-center gap-1.5 min-w-0 flex-1">
+            <span className="text-white/80 flex items-center gap-1.5 min-w-0 flex-1">
               <svg
                 className={`${grow ? 'w-6 h-6' : 'w-5 h-5'} flex-shrink-0`}
                 fill="none"
@@ -352,6 +352,7 @@ export default function JobBoard({
         theme={theme}
         title={label}
         className="mb-5"
+        style={{ color: tintOn(theme.background, theme.accent) }}
         icon={
           <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -365,17 +366,17 @@ export default function JobBoard({
         trailing={
           <span className="flex items-center gap-2">
             {displayMode !== 'scroll' && totalJobs > 1 && (
-              <span className="text-sm font-normal opacity-60 whitespace-nowrap">
+              <span className="text-sm font-normal whitespace-nowrap">
                 {displayMode === 'ticker'
                   ? `${currentIndex + 1} / ${totalJobs}`
                   : `Page ${currentPage + 1} / ${totalPages}`}
               </span>
             )}
             {isDemo && (
-              <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/50 font-normal">Demo</span>
+              <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/70 font-normal">Demo</span>
             )}
             {!isDemo && error && liveJobs !== null && (
-              <span className="text-xs font-normal text-red-300/80 whitespace-nowrap" title={error}>Refresh failed</span>
+              <span className="text-xs font-normal whitespace-nowrap" style={{ color: tintOn(theme.background, '#fca5a5') }} title={error}>Refresh failed</span>
             )}
           </span>
         }
@@ -386,13 +387,13 @@ export default function JobBoard({
         <div className="flex-1 flex flex-col min-w-0 min-h-0">
           {/* Scroll mode – auto-infinite vertical marquee */}
           {isLoading && (
-            <div className="flex-1 flex items-center justify-center text-center text-sm font-medium text-white/60">
+            <div className="flex-1 flex items-center justify-center text-center text-sm font-medium text-white/80">
               Loading job postings…
             </div>
           )}
           {isUnavailable && <SourceUnavailable label="Job postings" detail={error} />}
           {!isDemo && liveJobs !== null && totalJobs === 0 && (
-            <div className="flex-1 flex items-center justify-center text-center text-sm font-medium text-white/60">
+            <div className="flex-1 flex items-center justify-center text-center text-sm font-medium text-white/80">
               No job postings right now
             </div>
           )}
@@ -486,13 +487,13 @@ export default function JobBoard({
             <img
               src={qrDataUrl}
               alt={qrLabel}
-              className="w-full aspect-square rounded bg-white p-1.5"
+              className="w-full aspect-square rounded bg-[#fff] p-1.5"
               style={{ objectFit: 'contain' }}
             />
             {qrLabel && (
               <span
-                className="text-xs font-medium text-center leading-tight opacity-70"
-                style={{ color: theme.accent }}
+                className="text-xs font-medium text-center leading-tight"
+                style={{ color: tintOn(layerOn(theme, theme.primary, '1a'), theme.accent) }}
               >
                 {qrLabel}
               </span>

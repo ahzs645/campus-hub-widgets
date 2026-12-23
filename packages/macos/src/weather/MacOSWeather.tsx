@@ -262,6 +262,10 @@ export default function MacOSWeather({ config }: WidgetComponentProps) {
     [data],
   );
 
+  // A daytime sky is too pale for the white text, so it is shaded where the text is.
+  const isDay = !data || data.current.is_day === 1;
+  const sky = isDay ? `linear-gradient(90deg, rgba(14,34,56,0.52), rgba(14,34,56,0.24)), ${gradient}` : gradient;
+
   const textShadow = '0 1px 3px rgba(0,0,0,0.4)';
 
   if (!data && !loading && error) {
@@ -278,13 +282,13 @@ export default function MacOSWeather({ config }: WidgetComponentProps) {
     <MacOSDashboardSurface>
       <div
         className="relative z-[1] flex flex-1 px-3 py-3"
-        style={{ background: gradient }}
+        style={{ background: sky }}
       >
         {loading ? (
           <div
             className="flex w-full items-center justify-center rounded-[inherit]"
             style={{
-              color: 'rgba(255,255,255,0.4)',
+              color: 'rgba(255,255,255,0.9)',
               fontFamily: MACOS_UI_FONT,
               fontSize: 12,
             }}
@@ -301,7 +305,7 @@ export default function MacOSWeather({ config }: WidgetComponentProps) {
                 className="font-medium"
                 style={{
                   fontSize: 12,
-                  color: 'rgba(255,255,255,0.8)',
+                  color: 'rgba(255,255,255,0.92)',
                   textShadow,
                   fontFamily: MACOS_UI_FONT,
                 }}
@@ -324,7 +328,7 @@ export default function MacOSWeather({ config }: WidgetComponentProps) {
                 className="font-medium"
                 style={{
                   fontSize: 12,
-                  color: 'rgba(255,255,255,0.8)',
+                  color: 'rgba(255,255,255,0.92)',
                   textShadow,
                   fontFamily: MACOS_UI_FONT,
                 }}
@@ -372,8 +376,8 @@ export default function MacOSWeather({ config }: WidgetComponentProps) {
             style={{
               background:
                 data?.current.is_day === 1
-                  ? 'linear-gradient(180deg, rgba(100,140,180,0.7) 0%, rgba(80,120,160,0.6) 100%)'
-                  : 'linear-gradient(180deg, rgba(30,45,65,0.8) 0%, rgba(20,35,55,0.7) 100%)',
+                  ? 'linear-gradient(180deg, rgba(100,140,180,0.7) 0%, rgba(80,120,160,0.6) 100%), #10233b'
+                  : 'linear-gradient(180deg, rgba(30,45,65,0.8) 0%, rgba(20,35,55,0.7) 100%), #10233b',
               borderTop: '1px solid rgba(255,255,255,0.15)',
               borderBottom: '1px solid rgba(0,0,0,0.15)',
             }}
@@ -400,8 +404,8 @@ export default function MacOSWeather({ config }: WidgetComponentProps) {
             style={{
               background:
                 data?.current.is_day === 1
-                  ? 'linear-gradient(180deg, rgba(50,60,75,0.85) 0%, rgba(35,45,55,0.9) 100%)'
-                  : 'linear-gradient(180deg, rgba(15,22,35,0.9) 0%, rgba(10,16,28,0.95) 100%)',
+                  ? 'linear-gradient(180deg, rgba(50,60,75,0.85) 0%, rgba(35,45,55,0.9) 100%), #10233b'
+                  : 'linear-gradient(180deg, rgba(15,22,35,0.9) 0%, rgba(10,16,28,0.95) 100%), #10233b',
             }}
           >
             {forecast.map((day) => (

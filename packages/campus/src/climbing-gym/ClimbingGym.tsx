@@ -2,7 +2,7 @@
 import { useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
 import { useState, useEffect, useCallback } from 'react';
 import { AppIcon, ThemedContainer, buildCacheKey, buildProxyUrl, fetchTextWithCache, normalizeSourcePayload, resolveSourceAdapter, useAdaptiveFitScale, type NormalizedOccupancy, type WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 interface OccupancyData {
   count: number;
@@ -185,7 +185,8 @@ export default function ClimbingGym({ config, theme }: WidgetComponentProps) {
   const count = data?.count ?? 0;
   const capacity = data?.capacity ?? 0;
   const level = getOccupancyLevel(count, capacity);
-  const levelColor = LEVEL_COLORS[level];
+  const surface = layerOn(theme, theme.primary, '20');
+  const levelColor = tintOn(surface, LEVEL_COLORS[level], 3);
   const pct = capacity > 0 ? Math.min((count / capacity) * 100, 100) : 0;
 
   const isOpen = forceOpen || openStatus.isOpen;
@@ -215,9 +216,9 @@ export default function ClimbingGym({ config, theme }: WidgetComponentProps) {
       >
         {/* Gym name */}
         <div className={`mb-1.5 flex items-center gap-2 ${!isLandscape ? 'justify-center' : ''}`}>
-          <span className="text-xl font-medium opacity-70" style={{ color: theme.accent }}>{gymName}</span>
+          <span className="text-xl font-medium" style={{ color: tintOn(surface, theme.accent) }}>{gymName}</span>
           {isDemo && (
-            <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/50">Demo</span>
+            <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/70">Demo</span>
           )}
         </div>
 
@@ -226,7 +227,7 @@ export default function ClimbingGym({ config, theme }: WidgetComponentProps) {
             <SourceUnavailable label="Climber count" detail={error} />
           </div>
         ) : isOpen && isLoading ? (
-          <div className="flex-1 flex items-center justify-center text-sm text-white/50">Loading…</div>
+          <div className="flex-1 flex items-center justify-center text-sm text-white/70">Loading…</div>
         ) : isOpen ? (
           <>
             {/* Main count display */}
@@ -237,7 +238,7 @@ export default function ClimbingGym({ config, theme }: WidgetComponentProps) {
                   <span className="text-7xl font-bold leading-tight" style={{ color: levelColor }}>
                     {count}
                   </span>
-                  <span className="text-2xl text-white/50 font-medium">/ {capacity}</span>
+                  <span className="text-2xl text-white/70 font-medium">/ {capacity}</span>
                 </div>
                 <div className="text-[1.05rem] text-white/70 leading-tight">
                   {data?.subLabel ?? 'Current Climber Count'}
@@ -260,7 +261,7 @@ export default function ClimbingGym({ config, theme }: WidgetComponentProps) {
                     }}
                   />
                 </div>
-                <div className="flex justify-between mt-1 text-xs text-white/40">
+                <div className="flex justify-between mt-1 text-xs text-white/70">
                   <span>{Math.round(pct)}% full</span>
                   <span>{level === 'low' ? 'Not busy' : level === 'moderate' ? 'Getting busy' : 'Very busy'}</span>
                 </div>
@@ -271,19 +272,19 @@ export default function ClimbingGym({ config, theme }: WidgetComponentProps) {
             {showHours && (
               <div className={`mt-3 flex items-center gap-2 text-sm ${!isLandscape ? 'justify-center' : ''}`}>
                 <span className="inline-block w-2 h-2 rounded-full flex-shrink-0 bg-green-500" />
-                <span className="font-medium text-green-500">Open</span>
-                <span className="text-white/40">{statusText}</span>
+                <span className="font-medium" style={{ color: tintOn(surface, '#22c55e') }}>Open</span>
+                <span className="text-white/70">{statusText}</span>
               </div>
             )}
 
             {/* Refresh failed but the last-good count is still shown */}
             {error && (
-              <div className="mt-2 text-sm text-red-400 truncate">{error}</div>
+              <div className="mt-2 text-sm truncate" style={{ color: tintOn(surface, '#f87171') }}>{error}</div>
             )}
 
             {/* Observation time (doubles as the stale indicator after a failed refresh) */}
             {data?.lastUpdate && (
-              <div className="mt-2 text-sm text-white/40">{data.lastUpdate}</div>
+              <div className="mt-2 text-sm text-white/70">{data.lastUpdate}</div>
             )}
           </>
         ) : (
@@ -291,9 +292,9 @@ export default function ClimbingGym({ config, theme }: WidgetComponentProps) {
           <div className="flex-1 flex flex-col items-center justify-center text-center gap-3">
             <AppIcon name="mountain" className="w-14 h-14 text-white" />
             <div className="text-3xl font-bold text-white">Closed</div>
-            <div className="text-sm text-white/40">{statusText}</div>
+            <div className="text-sm text-white/70">{statusText}</div>
             {showHours && (
-              <div className="mt-1 text-xs text-white/30 space-y-0.5">
+              <div className="mt-1 text-xs text-white/70 space-y-0.5">
                 <div>Mon–Fri: 4:30 – 10:00 PM</div>
                 <div>Sat: 12:00 – 6:30 PM</div>
                 <div>Sun: 2:00 – 8:00 PM</div>

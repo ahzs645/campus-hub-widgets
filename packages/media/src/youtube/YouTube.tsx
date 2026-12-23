@@ -1,6 +1,6 @@
 import { createDemoImage } from '@firstform/campus-hub-widgets-shared';
 import { useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
-import { WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
+import { DARK_SURFACE, WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
 import { AppIcon } from '@firstform/campus-hub-widget-sdk';
 
 interface YouTubeConfig {
@@ -30,7 +30,7 @@ function YouTubeDemo({
 }) {
   return (
     <div className="h-full w-full p-5">
-      <div className="flex h-full flex-col overflow-hidden rounded-[28px] border border-white/10 bg-[#121316] text-white shadow-2xl">
+      <div className="flex h-full flex-col overflow-hidden rounded-[28px] border border-white/10 bg-[#121316] text-white shadow-2xl" style={DARK_SURFACE}>
         <div className="relative flex-1 overflow-hidden bg-black">
           <img
             src={YOUTUBE_DEMO_VIDEO.thumbnail}
@@ -38,18 +38,18 @@ function YouTubeDemo({
             className="h-full w-full object-cover"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-black/10" />
-          <div className="absolute left-4 top-4 rounded-full bg-black/35 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/75">
+          <div className="absolute left-4 top-4 rounded-full bg-black/60 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/90">
             Demo · Video preview
           </div>
           <div className="absolute right-4 top-4 flex gap-2 text-[11px]">
-            <span className="rounded-full bg-black/35 px-2.5 py-1 text-white/75">
+            <span className="rounded-full bg-black/60 px-2.5 py-1 text-white/90">
               {autoplay ? 'Autoplay' : 'Manual'}
             </span>
-            <span className="rounded-full bg-black/35 px-2.5 py-1 text-white/75">
+            <span className="rounded-full bg-black/60 px-2.5 py-1 text-white/90">
               {muted ? 'Muted' : 'Sound'}
             </span>
             {loop ? (
-              <span className="rounded-full bg-black/35 px-2.5 py-1 text-white/75">
+              <span className="rounded-full bg-black/60 px-2.5 py-1 text-white/90">
                 Looping
               </span>
             ) : null}
@@ -70,7 +70,7 @@ function YouTubeDemo({
             <div className="h-1.5 rounded-full bg-white/20">
               <div className="h-full w-[44%] rounded-full bg-[#ff3d2e]" />
             </div>
-            <div className="mt-2 flex items-center justify-between text-[11px] text-white/65">
+            <div className="mt-2 flex items-center justify-between text-[11px] text-white/90">
               <span>0:42 / {YOUTUBE_DEMO_VIDEO.duration}</span>
               <span>{YOUTUBE_DEMO_VIDEO.channel}</span>
             </div>
@@ -85,7 +85,7 @@ function YouTubeDemo({
             <div className="truncate text-sm font-semibold">
               {YOUTUBE_DEMO_VIDEO.title}
             </div>
-            <div className="mt-1 text-xs text-white/55">
+            <div className="mt-1 text-xs text-white/70">
               {YOUTUBE_DEMO_VIDEO.channel} • {YOUTUBE_DEMO_VIDEO.views}
             </div>
           </div>
@@ -131,7 +131,7 @@ export default function YouTube({ config, theme }: WidgetComponentProps) {
       >
         <AppIcon name="tv" className="w-9 h-9 mb-3 text-white/70" />
         <span className="text-white/70 text-sm">No video configured</span>
-        <span className="text-white/50 text-xs mt-1">Add a YouTube URL in settings</span>
+        <span className="text-white/70 text-xs mt-1">Add a YouTube URL in settings</span>
       </div>
     );
   }

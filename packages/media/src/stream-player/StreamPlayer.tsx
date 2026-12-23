@@ -2,7 +2,7 @@ import { createDemoImage, DemoBadge } from '@firstform/campus-hub-widgets-shared
 import { useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type Hls from 'hls.js';
-import { AppIcon, WidgetComponentProps, buildProxyUrl, getCorsProxyUrl } from '@firstform/campus-hub-widget-sdk';
+import { AppIcon, DARK_SURFACE, WidgetComponentProps, buildProxyUrl, getCorsProxyUrl } from '@firstform/campus-hub-widget-sdk';
 import {
   buildYouTubeEmbedUrl,
   parseYouTubeLiveProbeHtml,
@@ -46,14 +46,14 @@ function StatusPill({
   tone: 'neutral' | 'success' | 'warning' | 'danger';
 }) {
   const styles = {
-    neutral: 'bg-black/55 text-white/85',
-    success: 'bg-emerald-500/85 text-white',
+    neutral: 'bg-black/60 text-white/90',
+    success: 'bg-emerald-700/90 text-white',
     warning: 'bg-amber-500/85 text-black',
-    danger: 'bg-red-500/85 text-white',
+    danger: 'bg-red-700/90 text-white',
   }[tone];
 
   return (
-    <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] ${styles}`}>
+    <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] ${styles}`} style={DARK_SURFACE}>
       {label}
     </span>
   );
@@ -80,7 +80,7 @@ function EmptyState({
       <div className="flex h-full flex-col justify-between p-5 text-white">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/55">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/70">
               Stream Player
             </div>
             <div className="mt-3 flex items-center gap-3">
@@ -89,14 +89,14 @@ function EmptyState({
               </div>
               <div>
                 <div className="text-lg font-semibold leading-tight">{title}</div>
-                <div className="mt-1 text-sm text-white/65">{detail}</div>
+                <div className="mt-1 text-sm text-white/70">{detail}</div>
               </div>
             </div>
           </div>
           {status}
         </div>
 
-        <div className="rounded-2xl border border-white/10 bg-black/20 p-3 text-xs text-white/55">
+        <div className="rounded-2xl border border-white/10 bg-black/20 p-3 text-xs text-white/70">
           Supports YouTube, YouTube live channels, Vimeo, HLS, direct video/audio, and iframe embeds.
         </div>
       </div>
@@ -305,7 +305,7 @@ export default function StreamPlayer({ config, theme }: WidgetComponentProps) {
 
   if (!primarySource) {
     if (primaryUrl) return <EmptyState theme={theme} title="Stream unavailable" detail="The configured stream URL could not be recognized." />;
-    return <div className="relative h-full w-full overflow-hidden rounded-lg bg-black">
+    return <div className="relative h-full w-full overflow-hidden rounded-lg bg-black" style={DARK_SURFACE}>
       <img src={createDemoImage('Campus broadcast', 3)} alt="Sample stream artwork" className="h-full w-full object-cover" />
       <DemoBadge />
       <div className="absolute inset-0 flex items-center justify-center"><AppIcon name="film" className="h-16 w-16 text-white/80" /></div>
@@ -343,7 +343,7 @@ export default function StreamPlayer({ config, theme }: WidgetComponentProps) {
   };
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-lg bg-black">
+    <div className="relative h-full w-full overflow-hidden rounded-lg bg-black" style={DARK_SURFACE}>
       {badge && (
         <div className="pointer-events-none absolute left-3 top-3 z-10">
           {badge}
@@ -390,7 +390,7 @@ export default function StreamPlayer({ config, theme }: WidgetComponentProps) {
           </div>
           <div className="text-center">
             <div className="text-lg font-semibold">Audio Stream</div>
-            <div className="mt-1 text-sm text-white/60">{activeSource.sourceUrl}</div>
+            <div className="mt-1 text-sm text-white/70">{activeSource.sourceUrl}</div>
           </div>
           <audio
             key={activeSource.url}

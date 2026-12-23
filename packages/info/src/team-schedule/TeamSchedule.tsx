@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { DarkContainer, buildCacheKey, buildProxyUrl, fetchJsonWithCache, type WidgetComponentProps, useFitScale, useLoopingAutoScroll, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, inkOn, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 interface TeamScheduleConfig {
   title?: string;
@@ -70,35 +70,6 @@ function parseGameDate(date: string): Date {
     return new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]));
   }
   return new Date(date);
-}
-
-function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
-  const normalized = hex.trim().replace('#', '');
-  const expanded =
-    normalized.length === 3
-      ? normalized.split('').map((char) => char + char).join('')
-      : normalized;
-
-  if (!/^[0-9a-fA-F]{6}$/.test(expanded)) return null;
-
-  const value = Number.parseInt(expanded, 16);
-  return {
-    r: (value >> 16) & 255,
-    g: (value >> 8) & 255,
-    b: value & 255,
-  };
-}
-
-function mixColors(base: string, target: string, weight: number): string {
-  const baseRgb = hexToRgb(base);
-  const targetRgb = hexToRgb(target);
-  if (!baseRgb || !targetRgb) return target;
-
-  const clamp = Math.max(0, Math.min(1, weight));
-  const mix = (start: number, end: number) =>
-    Math.round(start + (end - start) * clamp);
-
-  return `rgb(${mix(baseRgb.r, targetRgb.r)}, ${mix(baseRgb.g, targetRgb.g)}, ${mix(baseRgb.b, targetRgb.b)})`;
 }
 
 function parseHome(value: unknown): boolean {
@@ -279,9 +250,11 @@ export default function TeamSchedule({ config, theme }: WidgetComponentProps) {
     showVenue,
   ]);
   const nextGame = upcoming[0];
-  const headlineColor = mixColors(theme.background, '#ffffff', 0.95);
-  const mutedColor = mixColors(theme.background, '#ffffff', 0.65);
-  const subtleColor = mixColors(theme.background, '#ffffff', 0.4);
+  // Text sits on the page and on cards of up to this much primary; it must read on both.
+  const surface = layerOn(theme, theme.primary, '40');
+  const headlineColor = inkOn(theme.background, 0.95);
+  const mutedColor = inkOn(theme.background, 0.72);
+  const accentColor = tintOn(surface, theme.accent);
 
   return (
     <DarkContainer ref={containerRef} bg={theme.background}>
@@ -310,7 +283,7 @@ export default function TeamSchedule({ config, theme }: WidgetComponentProps) {
                 padding: '4px 10px',
                 fontSize: 11,
                 fontWeight: 700,
-                color: theme.accent,
+                color: accentColor,
                 border: `1px solid ${theme.accent}33`,
                 background: `${theme.accent}10`,
               }}
@@ -324,7 +297,7 @@ export default function TeamSchedule({ config, theme }: WidgetComponentProps) {
               <SourceUnavailable label="Schedule" detail={sourceError} />
             </div>
           ) : isLoading || !nextGame ? (
-            <div className="flex min-h-0 flex-1 items-center justify-center" style={{ fontSize: 12, color: subtleColor }}>
+            <div className="flex min-h-0 flex-1 items-center justify-center" style={{ fontSize: 12, color: mutedColor }}>
               Loading schedule…
             </div>
           ) : (
@@ -339,7 +312,7 @@ export default function TeamSchedule({ config, theme }: WidgetComponentProps) {
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <div style={{ fontSize: 11, color: theme.accent, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.16em' }}>
+                <div style={{ fontSize: 11, color: accentColor, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.16em' }}>
                   {nextGame.status || 'Next Up'}
                 </div>
                 <div style={{ fontSize: 28, fontWeight: 800, letterSpacing: '-0.04em', color: headlineColor, marginTop: 6 }}>
@@ -380,7 +353,7 @@ export default function TeamSchedule({ config, theme }: WidgetComponentProps) {
                   <div style={{ fontSize: 14, fontWeight: 700, color: headlineColor }}>
                     {formatMatchup(game)}
                   </div>
-                  <div style={{ fontSize: 11, color: subtleColor, marginTop: 3 }}>
+                  <div style={{ fontSize: 11, color: mutedColor, marginTop: 3 }}>
                     {formatDate(game.date)}
                     {showVenue && game.venue ? ` • ${game.venue}` : ''}
                   </div>
@@ -390,7 +363,7 @@ export default function TeamSchedule({ config, theme }: WidgetComponentProps) {
                     {game.time || 'TBD'}
                   </div>
                   {showStatus && (
-                    <div style={{ fontSize: 10, color: theme.accent, marginTop: 3 }}>
+                    <div style={{ fontSize: 10, color: accentColor, marginTop: 3 }}>
                       {game.status || 'Scheduled'}
                     </div>
                   )}
@@ -402,7 +375,7 @@ export default function TeamSchedule({ config, theme }: WidgetComponentProps) {
             </>
           )}
 
-          <div className="mt-2 flex items-center justify-between" style={{ fontSize: 11, color: subtleColor }}>
+          <div className="mt-2 flex items-center justify-between" style={{ fontSize: 11, color: mutedColor }}>
             <span>{source === 'url' ? `Refreshes every ${refreshInterval}m` : 'Editable schedule widget'}</span>
             <span className="min-w-0 truncate pl-2">
               {isDemo ? 'Sample schedule' : sourceError && !isUnavailable ? `Refresh failed • ${sourceError}` : source === 'manual' ? 'Manual schedule' : 'Live schedule'}

@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { WidgetComponentProps, Skeleton } from '@firstform/campus-hub-widget-sdk';
 import { useAdaptiveFitScale } from '@firstform/campus-hub-widget-sdk';
+import { tintOn } from '@firstform/campus-hub-widgets-shared';
 
 interface ClockConfig {
   showSeconds?: boolean;
@@ -230,7 +231,8 @@ function formatDigitalTime(date: Date, showSeconds: boolean, format24h: boolean)
   };
 }
 
-export default function Clock({ config, theme }: WidgetComponentProps) {
+export default function Clock({ config, theme: displayTheme }: WidgetComponentProps) {
+  const theme = { ...displayTheme, accent: tintOn(displayTheme.background, displayTheme.accent) };
   const [time, setTime] = useState<Date | null>(null);
   const clockConfig = config as ClockConfig | undefined;
   const showSeconds = clockConfig?.showSeconds ?? false;
@@ -394,7 +396,6 @@ export default function Clock({ config, theme }: WidgetComponentProps) {
                 className="font-bold tracking-tight tabular-nums whitespace-nowrap"
                 style={{
                   fontSize: i === 0 ? primaryFontSize : secondaryFontSize,
-                  opacity: i === 0 ? 1 : 0.8,
                   lineHeight: i === 0 ? 0.95 : 1.05,
                 }}
               >

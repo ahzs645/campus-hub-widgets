@@ -1,9 +1,9 @@
 'use client';
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { WidgetComponentProps, DarkContainer, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
+import { WidgetComponentProps, DarkContainer, mixColors, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
 import { useFitScale } from '@firstform/campus-hub-widget-sdk';
 import { DotMatrixText, textToChars } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, inkOn, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 import { Sparkline } from '@ahzs645/graph-kit/react/Sparkline';
 
 interface CryptoTrackerConfig {
@@ -46,36 +46,6 @@ const SAMPLE_COIN_DATA: CoinData[] = [
 
 const CHART_WIDTH = 180;
 const CHART_HEIGHT = 60;
-
-function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
-  const normalized = hex.trim().replace('#', '');
-  const expanded =
-    normalized.length === 3
-      ? normalized.split('').map((char) => char + char).join('')
-      : normalized;
-
-  if (!/^[0-9a-fA-F]{6}$/.test(expanded)) return null;
-
-  const value = Number.parseInt(expanded, 16);
-  return {
-    r: (value >> 16) & 255,
-    g: (value >> 8) & 255,
-    b: value & 255,
-  };
-}
-
-function mixColors(base: string, target: string, weight: number): string {
-  const baseRgb = hexToRgb(base);
-  const targetRgb = hexToRgb(target);
-
-  if (!baseRgb || !targetRgb) return target;
-
-  const clampedWeight = Math.max(0, Math.min(1, weight));
-  const mix = (start: number, end: number) =>
-    Math.round(start + (end - start) * clampedWeight);
-
-  return `rgb(${mix(baseRgb.r, targetRgb.r)}, ${mix(baseRgb.g, targetRgb.g)}, ${mix(baseRgb.b, targetRgb.b)})`;
-}
 
 function formatPrice(price: number): string {
   if (price >= 1000) return `$${Math.round(price).toLocaleString('en-US')}`;
@@ -164,13 +134,14 @@ export default function CryptoTracker({ config, theme }: WidgetComponentProps) {
 
   const coin = coinData[activeIndex] ?? coinData[0];
   const changePositive = coin ? coin.price_change_percentage_24h >= 0 : true;
-  const headlineColor = mixColors(theme.background, '#ffffff', 0.96);
-  const mutedColor = mixColors(theme.background, '#ffffff', 0.67);
-  const subtleColor = mixColors(theme.background, '#ffffff', 0.38);
-  const emptyDotColor = mixColors(theme.background, '#ffffff', 0.12);
-  const negativeColor = mixColors(theme.background, '#ff5a5a', 0.82);
-  const sparklineColor = changePositive ? theme.accent : negativeColor;
-  const changeColor = changePositive ? theme.accent : negativeColor;
+  // What DarkContainer paints: the background under the frame's tint.
+  const surface = layerOn(theme, theme.primary, '18');
+  const headlineColor = inkOn(surface, 0.96);
+  const mutedColor = inkOn(surface, 0.7);
+  const idleDotColor = inkOn(surface, 0.38);
+  const emptyDotColor = inkOn(surface, 0.12);
+  const negativeColor = tintOn(surface, mixColors('#ff5a5a', theme.background, 0.82));
+  const changeColor = changePositive ? tintOn(surface, theme.accent) : negativeColor;
 
   // Dot-matrix price chars
   const priceChars = useMemo(() => {
@@ -193,7 +164,7 @@ export default function CryptoTracker({ config, theme }: WidgetComponentProps) {
           <SourceUnavailable label="Crypto prices" detail={error} compact />
         ) : !coin ? (
           <div className="flex items-center justify-center w-full h-full">
-            <span style={{ color: subtleColor, fontSize: 12 }}>Loading...</span>
+            <span style={{ color: mutedColor, fontSize: 12 }}>Loading...</span>
           </div>
         ) : (
           <div
@@ -235,7 +206,7 @@ export default function CryptoTracker({ config, theme }: WidgetComponentProps) {
                     values={coin.sparkline_in_7d.price.slice(-48)}
                     width={CHART_WIDTH}
                     height={CHART_HEIGHT}
-                    color={sparklineColor}
+                    color={changeColor}
                     style={{ opacity: 0.3 }}
                   />
                 </div>
@@ -276,7 +247,7 @@ export default function CryptoTracker({ config, theme }: WidgetComponentProps) {
                     style={{
                       width: 6,
                       height: 6,
-                      backgroundColor: i === activeIndex ? headlineColor : subtleColor,
+                      backgroundColor: i === activeIndex ? headlineColor : idleDotColor,
                     }}
                   />
                 ))}
@@ -292,7 +263,7 @@ export default function CryptoTracker({ config, theme }: WidgetComponentProps) {
             bottom: 6,
             left: 8,
             fontSize: 9,
-            color: subtleColor,
+            color: mutedColor,
             pointerEvents: 'none',
           }}
         >

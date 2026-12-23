@@ -1,8 +1,9 @@
 'use client';
 import { useState, useEffect } from 'react';
 import QRCodeLib from 'qrcode';
-import { WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
+import { WidgetComponentProps, readableText } from '@firstform/campus-hub-widget-sdk';
 import { AppIcon } from '@firstform/campus-hub-widget-sdk';
+import { tintOn } from '@firstform/campus-hub-widgets-shared';
 
 interface WiFiShareConfig {
   ssid?: string;
@@ -38,9 +39,10 @@ export default function WiFiShareWidget({ config, theme }: WidgetComponentProps)
   const showNetworkName = c?.showNetworkName ?? true;
   const showPassword = c?.showPassword ?? true;
   const bgColor = resolveColor(c?.bgColor, theme.background);
-  const textColor = resolveColor(c?.textColor, theme.accent);
-  const qrFgColor = resolveColor(c?.qrFgColor, theme.accent);
+  const textColor = resolveColor(c?.textColor, tintOn(bgColor, theme.accent));
   const qrBgColor = resolveColor(c?.qrBgColor, theme.primary);
+  // Unset, the code must still scan when a theme's accent and primary are close.
+  const qrFgColor = resolveColor(c?.qrFgColor, readableText(qrBgColor, theme.accent, 4.5));
 
   const [dataUrl, setDataUrl] = useState<string | null>(null);
 
@@ -69,7 +71,7 @@ export default function WiFiShareWidget({ config, theme }: WidgetComponentProps)
       >
         <AppIcon name="wifi" className="w-9 h-9 mb-3 text-white/70" />
         <span className="text-white/70 text-sm">No WiFi network configured</span>
-        <span className="text-white/50 text-xs mt-1">Add your network details in settings</span>
+        <span className="text-white/70 text-xs mt-1">Add your network details in settings</span>
       </div>
     );
   }

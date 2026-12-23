@@ -1,8 +1,9 @@
 'use client';
 import { useState, useEffect } from 'react';
 import QRCodeLib from 'qrcode';
-import { WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
+import { WidgetComponentProps, readableText } from '@firstform/campus-hub-widget-sdk';
 import { AppIcon } from '@firstform/campus-hub-widget-sdk';
+import { tintOn } from '@firstform/campus-hub-widgets-shared';
 
 interface QRCodeConfig {
   text?: string;
@@ -20,8 +21,9 @@ export default function QRCodeWidget({ config, theme }: WidgetComponentProps) {
   const qrConfig = config as QRCodeConfig | undefined;
   const text = qrConfig?.text ?? '';
   const label = qrConfig?.label ?? '';
-  const fgColor = resolveColor(qrConfig?.fgColor, theme.accent);
   const bgColor = resolveColor(qrConfig?.bgColor, theme.primary);
+  // Unset, the code must still scan when a theme's accent and primary are close.
+  const fgColor = resolveColor(qrConfig?.fgColor, readableText(bgColor, theme.accent, 4.5));
   const errorCorrection = qrConfig?.errorCorrection ?? 'M';
 
   const [dataUrl, setDataUrl] = useState<string | null>(null);
@@ -50,7 +52,7 @@ export default function QRCodeWidget({ config, theme }: WidgetComponentProps) {
       >
         <AppIcon name="qrCode" className="w-9 h-9 mb-3 text-white/70" />
         <span className="text-white/70 text-sm">No QR code configured</span>
-        <span className="text-white/50 text-xs mt-1">Add text or a URL in settings</span>
+        <span className="text-white/70 text-xs mt-1">Add text or a URL in settings</span>
       </div>
     );
   }
@@ -68,7 +70,7 @@ export default function QRCodeWidget({ config, theme }: WidgetComponentProps) {
       {label && (
         <span
           className="mt-2 shrink-0 text-sm font-medium truncate max-w-full"
-          style={{ color: theme.accent }}
+          style={{ color: tintOn(theme.background, theme.accent) }}
         >
           {label}
         </span>

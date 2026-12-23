@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { WidgetComponentProps, ThemedContainer, PillIndicator } from '@firstform/campus-hub-widget-sdk';
 import { useAdaptiveFitScale } from '@firstform/campus-hub-widget-sdk';
+import { layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 type UnitVisibility = 'auto' | 'show' | 'hide';
 
@@ -122,8 +123,8 @@ function UnitDisplay({
       <div
         className="font-bold font-mono tabular-nums leading-none"
         style={{
-          backgroundColor: 'rgba(255,255,255,0.08)',
-          color: '#ffffff',
+          backgroundColor: 'color-mix(in srgb, var(--widget-ink) 8%, transparent)',
+          color: 'var(--widget-ink)',
           fontSize: valueFontSize,
           padding: `${chipPaddingY}px ${chipPaddingX}px`,
           borderRadius: chipRadius,
@@ -201,6 +202,7 @@ function getMilestones(cfg: CountdownConfig | undefined): Milestone[] {
 
 export default function Countdown({ config, theme }: WidgetComponentProps) {
   const cfg = config as CountdownConfig | undefined;
+  const accent = tintOn(layerOn(theme, theme.primary, '20'), theme.accent);
 
   const showYears = cfg?.showYears ?? 'auto';
   const showDays = cfg?.showDays ?? 'auto';
@@ -402,7 +404,7 @@ export default function Countdown({ config, theme }: WidgetComponentProps) {
           <div
             className="font-semibold tracking-wide uppercase transition-opacity duration-500"
             style={{
-              color: theme.accent,
+              color: accent,
               fontSize: titleFontSize,
               marginBottom: titleMarginBottom,
             }}
@@ -414,14 +416,14 @@ export default function Countdown({ config, theme }: WidgetComponentProps) {
         )}
 
         {!isValidTarget ? (
-          <div className="text-white/50 text-lg">Set a target date in options</div>
+          <div className="text-white/70 text-lg">Set a target date in options</div>
         ) : isFinished ? (
           <div className="text-center">
             <div className="text-4xl font-bold text-white mb-2">
               {eventEmoji || '🎉'} Time&apos;s Up!
             </div>
             {eventLabel && (
-              <div className="text-lg" style={{ color: theme.accent }}>
+              <div className="text-lg" style={{ color: accent }}>
                 {eventLabel} has arrived
               </div>
             )}
@@ -466,7 +468,7 @@ export default function Countdown({ config, theme }: WidgetComponentProps) {
                   value={unit.value}
                   label={unit.label}
                   padWidth={unit.padWidth}
-                  accent={theme.accent}
+                  accent={accent}
                   width={expandedLayout ? unitWidth : compactUnitWidth}
                   valueFontSize={valueFontSize}
                   labelFontSize={labelFontSize}
@@ -483,7 +485,7 @@ export default function Countdown({ config, theme }: WidgetComponentProps) {
         {/* Target date display */}
         {isValidTarget && !isFinished && (
           <div
-            className="text-white/30 text-center"
+            className="text-white/70 text-center"
             style={{
               fontSize: dateFontSize,
               marginTop: dateMarginTop,
@@ -500,6 +502,7 @@ export default function Countdown({ config, theme }: WidgetComponentProps) {
             theme={theme}
             count={activeMilestones.length}
             active={normalizedActiveIndex}
+            inactiveColor="color-mix(in srgb, var(--widget-ink) 30%, transparent)"
             className="mt-3"
           />
         )}

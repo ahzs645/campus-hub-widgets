@@ -1,9 +1,9 @@
 'use client';
 import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
 import { useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
-import { createDemoImage, DemoBadge } from '@firstform/campus-hub-widgets-shared';
+import { createDemoImage, DemoBadge, fadedInk, tintOn } from '@firstform/campus-hub-widgets-shared';
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
+import { mixColors, WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
 import { parseRss } from '@firstform/campus-hub-widget-sdk';
 import { fetchTextWithCache, buildCacheKey } from '@firstform/campus-hub-widget-sdk';
 
@@ -109,7 +109,7 @@ function StackMode({
               height: 'min(85cqh, calc(70cqw * 11 / 8.5))',
               rotate: `${rotation}deg`,
               zIndex: z,
-              border: `3px solid ${isActive ? theme.accent : 'rgba(255,255,255,0.12)'}`,
+              border: `3px solid ${isActive ? theme.accent : fadedInk(12)}`,
               boxShadow: isActive
                 ? `0 8px 30px rgba(0,0,0,0.5), 0 0 20px ${theme.accent}30`
                 : '0 4px 15px rgba(0,0,0,0.3)',
@@ -149,7 +149,7 @@ function StackMode({
       {/* Counter */}
       <div
         className="absolute bottom-2 right-3 text-xs px-2 py-0.5 rounded-full backdrop-blur z-20"
-        style={{ backgroundColor: 'rgba(0,0,0,0.4)', color: theme.accent }}
+        style={{ backgroundColor: 'rgba(0,0,0,0.4)', color: tintOn(mixColors('#000000', theme.background, 0.4), theme.accent, 5.5) }}
       >
         {activeIndex + 1}/{posters.length}
       </div>
@@ -226,7 +226,7 @@ function CarouselMode({
             key={i}
             className="w-1.5 h-1.5 rounded-full transition-all duration-300"
             style={{
-              backgroundColor: i === activeIndex ? theme.accent : 'rgba(255,255,255,0.3)',
+              backgroundColor: i === activeIndex ? theme.accent : fadedInk(30),
               transform: i === activeIndex ? 'scale(1.5)' : 'scale(1)',
             }}
           />
@@ -298,7 +298,7 @@ function FadeMode({
               key={idx}
               className="w-2 h-2 rounded-full transition-all duration-300"
               style={{
-                backgroundColor: idx === activeIndex ? theme.accent : 'rgba(255,255,255,0.3)',
+                backgroundColor: idx === activeIndex ? theme.accent : fadedInk(30),
                 transform: idx === activeIndex ? 'scale(1.3)' : 'scale(1)',
                 boxShadow: idx === activeIndex ? `0 0 10px ${theme.accent}` : 'none',
               }}
@@ -425,7 +425,7 @@ export default function PosterFeed({ config, theme }: WidgetComponentProps) {
         className="h-full rounded-2xl flex items-center justify-center"
         style={{ backgroundColor: `${theme.primary}40` }}
       >
-        <span className="text-white/50">No posters available</span>
+        <span className="text-white/70">No posters available</span>
       </div>
     );
   }

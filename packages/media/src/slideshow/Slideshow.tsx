@@ -2,7 +2,7 @@
 import { createDemoImage, DemoBadge, SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
 import { useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
 import { useState, useEffect, useCallback } from 'react';
-import { WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
+import { DARK_SURFACE, WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
 import { AppIcon } from '@firstform/campus-hub-widget-sdk';
 
 interface Slide {
@@ -59,7 +59,7 @@ export default function Slideshow({ config, theme }: WidgetComponentProps) {
       >
         <AppIcon name="image" className="w-9 h-9 mb-3 text-white/70" />
         <span className="text-white/70 text-sm">No slides configured</span>
-        <span className="text-white/50 text-xs mt-1">Add image URLs in settings</span>
+        <span className="text-white/70 text-xs mt-1">Add image URLs in settings</span>
       </div>
     );
   }
@@ -76,7 +76,7 @@ export default function Slideshow({ config, theme }: WidgetComponentProps) {
   };
 
   return (
-    <div className="h-full w-full overflow-hidden rounded-lg bg-black relative">
+    <div className="h-full w-full overflow-hidden rounded-lg bg-black relative" style={DARK_SURFACE}>
       {isDemo && <DemoBadge />}
       <div
         className={`w-full h-full transition-all duration-300 ${getTransitionClasses()}`}

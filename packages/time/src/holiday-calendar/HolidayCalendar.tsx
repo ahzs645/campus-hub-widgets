@@ -1,8 +1,9 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
-import { WidgetComponentProps, DarkContainer } from '@firstform/campus-hub-widget-sdk';
+import { WidgetComponentProps, DarkContainer, mixColors } from '@firstform/campus-hub-widget-sdk';
 import { useFitScale } from '@firstform/campus-hub-widget-sdk';
 import { DotMatrixText, textToChars, type DotChar } from '@firstform/campus-hub-widget-sdk';
+import { inkOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 interface HolidayCalendarConfig {
   style?: 'modern' | 'bauhaus';
@@ -109,36 +110,6 @@ const DOT_MATRIX_CHAR_WIDTH = 5;
 const DOT_MATRIX_SPACE_WIDTH = 3;
 const DOT_MATRIX_CHAR_SPACING = 1;
 
-function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
-  const normalized = hex.trim().replace('#', '');
-  const expanded =
-    normalized.length === 3
-      ? normalized.split('').map((char) => char + char).join('')
-      : normalized;
-
-  if (!/^[0-9a-fA-F]{6}$/.test(expanded)) return null;
-
-  const value = Number.parseInt(expanded, 16);
-  return {
-    r: (value >> 16) & 255,
-    g: (value >> 8) & 255,
-    b: value & 255,
-  };
-}
-
-function mixColors(base: string, target: string, weight: number): string {
-  const baseRgb = hexToRgb(base);
-  const targetRgb = hexToRgb(target);
-
-  if (!baseRgb || !targetRgb) return target;
-
-  const clampedWeight = Math.max(0, Math.min(1, weight));
-  const mix = (start: number, end: number) =>
-    Math.round(start + (end - start) * clampedWeight);
-
-  return `rgb(${mix(baseRgb.r, targetRgb.r)}, ${mix(baseRgb.g, targetRgb.g)}, ${mix(baseRgb.b, targetRgb.b)})`;
-}
-
 function getDotMatrixUnits(text: string): number {
   let total = 0;
 
@@ -195,19 +166,19 @@ export default function HolidayCalendar({ config, theme }: WidgetComponentProps)
     () => wrapText(holiday, CONTENT_WIDTH, style === 'bauhaus' ? 4.5 : 3, style === 'bauhaus' ? 1.2 : 0.8),
     [holiday, style],
   );
-  const headlineColor = mixColors(theme.background, '#ffffff', 0.96);
-  const mutedColor = mixColors(theme.background, '#ffffff', 0.68);
-  const emptyDotColor = mixColors(theme.background, '#ffffff', 0.12);
-  const lightSurface = mixColors(theme.background, '#ffffff', 0.86);
-  const surfaceEmptyColor = mixColors(lightSurface, theme.background, 0.16);
+  const headlineColor = inkOn(theme.background, 0.96);
+  const mutedColor = inkOn(theme.background, 0.76);
+  const emptyDotColor = inkOn(theme.background, 0.12);
+  const lightSurface = mixColors('#ffffff', theme.background, 0.86);
+  const surfaceEmptyColor = inkOn(lightSurface, 0.12);
 
   if (style === 'bauhaus') {
     // Bauhaus: light bg, date in red dots, holiday in colored dots
     const dateChars: DotChar[] = dateLabel.toUpperCase().split('').map((ch) => ({
       char: ch,
-      color: theme.accent,
+      color: tintOn(lightSurface, theme.accent, 3),
     }));
-    const bauhausPalette = [theme.accent, theme.primary, theme.background] as const;
+    const bauhausPalette = [theme.accent, theme.primary, theme.background].map((color) => tintOn(lightSurface, color, 3));
 
     // Color each word with rotating Bauhaus palette
     const holidayCharsPerLine = holidayLines.map((line) => {

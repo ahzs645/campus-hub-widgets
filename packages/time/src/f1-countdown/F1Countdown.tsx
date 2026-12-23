@@ -1,5 +1,5 @@
 'use client';
-import { DemoBadge, SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { DemoBadge, SourceUnavailable, inkOn, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 import { useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
 import { useState, useEffect, useCallback } from 'react';
 import { WidgetComponentProps, DarkContainer } from '@firstform/campus-hub-widget-sdk';
@@ -60,36 +60,6 @@ const FLAG_EMOJI: Record<string, string> = {
   'Azerbaijan': '\u{1F1E6}\u{1F1FF}',
   'United States': '\u{1F1FA}\u{1F1F8}',
 };
-
-function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
-  const normalized = hex.trim().replace('#', '');
-  const expanded =
-    normalized.length === 3
-      ? normalized.split('').map((char) => char + char).join('')
-      : normalized;
-
-  if (!/^[0-9a-fA-F]{6}$/.test(expanded)) return null;
-
-  const value = Number.parseInt(expanded, 16);
-  return {
-    r: (value >> 16) & 255,
-    g: (value >> 8) & 255,
-    b: value & 255,
-  };
-}
-
-function mixColors(base: string, target: string, weight: number): string {
-  const baseRgb = hexToRgb(base);
-  const targetRgb = hexToRgb(target);
-
-  if (!baseRgb || !targetRgb) return target;
-
-  const clampedWeight = Math.max(0, Math.min(1, weight));
-  const mix = (start: number, end: number) =>
-    Math.round(start + (end - start) * clampedWeight);
-
-  return `rgb(${mix(baseRgb.r, targetRgb.r)}, ${mix(baseRgb.g, targetRgb.g)}, ${mix(baseRgb.b, targetRgb.b)})`;
-}
 
 function computeRemaining(target: Date): TimeRemaining {
   const total = Math.max(0, target.getTime() - Date.now());
@@ -170,10 +140,10 @@ export default function F1Countdown({ config, theme }: WidgetComponentProps) {
   const country = nextRace?.Circuit?.Location?.country ?? '';
   const locality = nextRace?.Circuit?.Location?.locality ?? '';
   const flag = FLAG_EMOJI[country] ?? '';
-  const headlineColor = mixColors(theme.background, '#ffffff', 0.96);
-  const mutedColor = mixColors(theme.background, '#ffffff', 0.67);
-  const subtleColor = mixColors(theme.background, '#ffffff', 0.38);
-  const sectionLabelColor = theme.accent;
+  const headlineColor = inkOn(theme.background, 0.96);
+  const mutedColor = inkOn(theme.background, 0.76);
+  const subtleColor = inkOn(theme.background, 0.7);
+  const sectionLabelColor = tintOn(layerOn(theme, theme.primary, '18'), theme.accent);
 
   const sessions: { label: string; date: string; time?: string }[] = [];
   if (nextRace && showSessions) {

@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { WidgetComponentProps, DarkContainer } from '@firstform/campus-hub-widget-sdk';
 import { useFitScale } from '@firstform/campus-hub-widget-sdk';
+import { layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 interface BottleSpinConfig {
   spinInterval?: number;
@@ -19,6 +20,7 @@ const BOTTLE_MASK = `url("data:image/svg+xml,${encodeURIComponent(
 )}")`;
 
 export default function BottleSpin({ config, theme }: WidgetComponentProps) {
+  const accent = tintOn(layerOn(theme, theme.primary, '18'), theme.accent);
   const cfg = config as BottleSpinConfig | undefined;
   const spinInterval = cfg?.spinInterval ?? 30;
 
@@ -109,7 +111,7 @@ export default function BottleSpin({ config, theme }: WidgetComponentProps) {
         />
         <div
           style={{
-            color: theme.accent,
+            color: accent,
             fontFamily: 'monospace',
             fontSize: '0.6rem',
             textTransform: 'uppercase',

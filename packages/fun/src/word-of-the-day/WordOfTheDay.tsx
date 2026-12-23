@@ -1,7 +1,8 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
-import { WidgetComponentProps, DarkContainer } from '@firstform/campus-hub-widget-sdk';
+import { WidgetComponentProps, DarkContainer, mixColors } from '@firstform/campus-hub-widget-sdk';
 import { useAdaptiveFitScale } from '@firstform/campus-hub-widget-sdk';
+import { inkOn, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 interface WordOfTheDayConfig {
   category?: 'all' | 'academic' | 'literary' | 'scientific' | 'philosophical';
@@ -20,36 +21,6 @@ interface WordEntry {
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
-}
-
-function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
-  const normalized = hex.trim().replace('#', '');
-  const expanded =
-    normalized.length === 3
-      ? normalized.split('').map((char) => char + char).join('')
-      : normalized;
-
-  if (!/^[0-9a-fA-F]{6}$/.test(expanded)) return null;
-
-  const value = Number.parseInt(expanded, 16);
-  return {
-    r: (value >> 16) & 255,
-    g: (value >> 8) & 255,
-    b: value & 255,
-  };
-}
-
-function mixColors(base: string, target: string, weight: number): string {
-  const baseRgb = hexToRgb(base);
-  const targetRgb = hexToRgb(target);
-
-  if (!baseRgb || !targetRgb) return target;
-
-  const clampedWeight = Math.max(0, Math.min(1, weight));
-  const mix = (start: number, end: number) =>
-    Math.round(start + (end - start) * clampedWeight);
-
-  return `rgb(${mix(baseRgb.r, targetRgb.r)}, ${mix(baseRgb.g, targetRgb.g)}, ${mix(baseRgb.b, targetRgb.b)})`;
 }
 
 const WORDS: Record<string, WordEntry[]> = {
@@ -174,10 +145,11 @@ export default function WordOfTheDay({ config, theme }: WidgetComponentProps) {
   }, [wordIndex, refreshMode]);
 
   const word = pool[wordIndex % pool.length];
-  const headlineColor = mixColors(theme.background, '#ffffff', 0.97);
-  const definitionColor = mixColors(theme.background, '#ffffff', 0.86);
-  const mutedColor = mixColors(theme.background, '#ffffff', 0.62);
-  const subtleColor = mixColors(theme.background, '#ffffff', 0.42);
+  const accent = tintOn(mixColors(theme.accent, layerOn(theme, theme.primary, '18'), 0.125), theme.accent);
+  const headlineColor = inkOn(theme.background, 0.97);
+  const definitionColor = inkOn(theme.background, 0.86);
+  const mutedColor = inkOn(theme.background, 0.74);
+  const subtleColor = inkOn(theme.background, 0.7);
   const padX = clamp(DESIGN_W * 0.055, 18, 30);
   const padY = clamp(ACTUAL_H * 0.05, 16, 28);
   const headerFontSize = clamp(Math.min(DESIGN_W * 0.022, ACTUAL_H * 0.03), 9, 13);
@@ -219,7 +191,7 @@ export default function WordOfTheDay({ config, theme }: WidgetComponentProps) {
         <div className="flex items-center justify-between" style={{ marginBottom: headerGap }}>
           <span
             style={{
-              color: theme.accent,
+              color: accent,
               fontFamily: 'monospace',
               fontSize: headerFontSize,
               fontWeight: 700,
@@ -266,7 +238,7 @@ export default function WordOfTheDay({ config, theme }: WidgetComponentProps) {
               </span>
               <span
                 style={{
-                  color: theme.accent,
+                  color: accent,
                   fontSize: badgeFontSize,
                   fontWeight: 600,
                   backgroundColor: `${theme.accent}20`,

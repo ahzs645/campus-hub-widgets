@@ -2,6 +2,7 @@
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { WidgetComponentProps, DarkContainer } from '@firstform/campus-hub-widget-sdk';
 import { useAdaptiveFitScale } from '@firstform/campus-hub-widget-sdk';
+import { layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 interface KaomojiConfig {
   cycleInterval?: number;
@@ -26,6 +27,7 @@ const KAOMOJI = [
 ];
 
 export default function Kaomoji({ config: rawConfig, theme }: WidgetComponentProps) {
+  const accent = tintOn(layerOn(theme, theme.primary, '18'), theme.accent);
   const config = (rawConfig ?? {}) as KaomojiConfig;
   const cycleInterval = (config.cycleInterval ?? 5) * 1000;
 
@@ -106,7 +108,7 @@ export default function Kaomoji({ config: rawConfig, theme }: WidgetComponentPro
           className="font-medium whitespace-nowrap transition-opacity duration-500 text-center"
           style={{
             opacity: visible ? 1 : 0,
-            color: theme.accent,
+            color: accent,
             fontSize: faceFontSize,
             lineHeight: 1.05,
             maxWidth: innerWidth,
@@ -118,13 +120,12 @@ export default function Kaomoji({ config: rawConfig, theme }: WidgetComponentPro
           className="transition-opacity duration-500"
           style={{
             opacity: visible ? 1 : 0,
-            color: theme.accent,
+            color: accent,
             fontFamily: 'var(--font-ndot, monospace)',
             fontSize: moodFontSize,
             letterSpacing: '0.15em',
             textTransform: 'uppercase',
             marginTop: gap,
-            filter: 'opacity(0.6)',
           }}
         >
           {current.mood}

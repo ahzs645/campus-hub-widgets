@@ -1,9 +1,9 @@
 'use client';
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { WidgetComponentProps, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
+import { WidgetComponentProps, useWidgetPreview, DARK_SURFACE } from '@firstform/campus-hub-widget-sdk';
 import { buildCacheKey, fetchJsonWithCache, buildProxyUrl } from '@firstform/campus-hub-widget-sdk';
 import { useAdaptiveFitScale } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, tintOn } from '@firstform/campus-hub-widgets-shared';
 import { withFetchTimeout } from '../fetch-timeout';
 import { Timeline } from '@ahzs645/graph-kit/interactive/Timeline';
 import type { SeriesStyle, TimelineRow } from '@ahzs645/graph-kit/interactive/types';
@@ -102,6 +102,9 @@ const MOCK_DATA: AuroraData = {
 
 // Aurora gradient colors for the background shimmer
 const AURORA_GRADIENT = 'linear-gradient(135deg, #064e3b 0%, #0f172a 30%, #1e1b4b 60%, #0f172a 100%)';
+
+/** Its lightest part, which text colours are measured against. */
+const AURORA_NIGHT = '#1e1b4b';
 
 const KP_AXIS = { ticks: [0, 3, 6, 9] };
 const HOUR_AXIS = {
@@ -213,12 +216,12 @@ export default function AuroraForecast({
       <div
         ref={containerRef}
         className="flex h-full w-full items-center justify-center overflow-hidden"
-        style={{ background: AURORA_GRADIENT }}
+        style={{ ...DARK_SURFACE, background: AURORA_GRADIENT }}
       >
         {error ? (
           <SourceUnavailable label="Aurora forecast" detail={error} />
         ) : (
-          <div className="text-sm text-white/50">Loading aurora forecast…</div>
+          <div className="text-sm text-white/70">Loading aurora forecast…</div>
         )}
       </div>
     );
@@ -233,7 +236,7 @@ export default function AuroraForecast({
     <div
       ref={containerRef}
       className="flex h-full w-full items-center justify-center overflow-hidden"
-      style={{ background: AURORA_GRADIENT }}
+      style={{ ...DARK_SURFACE, background: AURORA_GRADIENT }}
     >
       <div
         style={{
@@ -257,11 +260,11 @@ export default function AuroraForecast({
             Aurora Forecast
           </div>
           {isDemo ? (
-            <span className="text-xs px-2 rounded-full bg-white/10 text-white/50">Demo</span>
+            <span className="text-xs px-2 rounded-full bg-white/10 text-white/70">Demo</span>
           ) : error ? (
             <div className="min-w-0 truncate text-xs text-red-400">{error}</div>
           ) : lastUpdated ? (
-            <div className="text-xs text-white/30">
+            <div className="text-xs text-white/70">
               NOAA SWPC &bull;{' '}
               {lastUpdated.toLocaleTimeString([], {
                 hour: '2-digit',
@@ -289,11 +292,11 @@ export default function AuroraForecast({
             <div>
               <div
                 className="text-3xl font-bold text-center leading-none"
-                style={{ color: level.color }}
+                style={{ color: tintOn(AURORA_NIGHT, level.color, 3) }}
               >
                 {data.currentKp.toFixed(0)}
               </div>
-              <div className="text-[10px] text-center text-white/50 uppercase tracking-wider">
+              <div className="text-[10px] text-center text-white/70 uppercase tracking-wider">
                 Kp
               </div>
             </div>
@@ -308,11 +311,11 @@ export default function AuroraForecast({
                 className="w-2 h-2 rounded-full"
                 style={{ backgroundColor: visibility.color }}
               />
-              <span className="text-sm" style={{ color: visibility.color }}>
+              <span className="text-sm" style={{ color: tintOn(AURORA_NIGHT, visibility.color) }}>
                 {visibility.text}
               </span>
             </div>
-            <div className="text-xs text-white/40 mt-0.5">
+            <div className="text-xs text-white/70 mt-0.5">
               at {latitude}°N latitude
             </div>
           </div>
@@ -338,7 +341,7 @@ export default function AuroraForecast({
 
         {/* Forecast chart */}
         <div className="flex-1 min-h-0">
-          <div className="text-xs text-white/40 mb-2">
+          <div className="text-xs text-white/70 mb-2">
             {isLandscape ? '36-Hour Kp Forecast · UTC' : 'Kp Forecast · UTC'}
           </div>
           <Timeline

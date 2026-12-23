@@ -3,7 +3,7 @@ import { useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { WidgetComponentProps, PillIndicator, normalizeSourcePayload, resolveSourceAdapter, type ConfessionItem } from '@firstform/campus-hub-widget-sdk';
 import { buildCacheKey, buildProxyUrl, fetchJsonWithCache, fetchTextWithCache } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 interface ConfessionsConfig {
   apiUrl?: string;
@@ -249,7 +249,7 @@ export default function Confessions({ config, theme }: WidgetComponentProps) {
       <div className="h-full w-full flex items-center justify-center p-6" style={{ backgroundColor: `${theme.primary}20` }}>
         <div className="text-center">
           <div className="text-white/80 text-lg font-semibold">Loading confessions...</div>
-          <div className="text-white/50 text-sm mt-1">Fetching from WordPress REST content</div>
+          <div className="text-white/70 text-sm mt-1">Fetching from WordPress REST content</div>
         </div>
       </div>
     );
@@ -262,6 +262,9 @@ export default function Confessions({ config, theme }: WidgetComponentProps) {
       </div>
     );
   }
+
+  const surface = layerOn(theme, theme.primary, '2a');
+  const accent = tintOn(surface, theme.accent);
 
   return (
     <div className={`relative h-full w-full overflow-hidden ${isCompact ? 'p-3' : 'p-6'}`}>
@@ -280,15 +283,15 @@ export default function Confessions({ config, theme }: WidgetComponentProps) {
           <div className="flex items-center justify-between gap-2">
             <div
               className={`${isCompact ? 'text-xs' : 'text-sm'} font-semibold tracking-wide uppercase`}
-              style={{ color: theme.accent }}
+              style={{ color: accent }}
             >
               UNBC Confessions
             </div>
             {isDemo && (
-              <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/50">Demo</span>
+              <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/70">Demo</span>
             )}
             {!isDemo && error && (
-              <span className="min-w-0 truncate text-xs text-red-300/80" title={error}>Refresh failed</span>
+              <span className="min-w-0 truncate text-xs" style={{ color: tintOn(surface, '#fca5a5') }} title={error}>Refresh failed</span>
             )}
           </div>
         </div>
@@ -305,7 +308,7 @@ export default function Confessions({ config, theme }: WidgetComponentProps) {
               </p>
             </div>
           ) : (
-            <div className="h-full w-full flex items-center justify-center text-white/60">
+            <div className="h-full w-full flex items-center justify-center text-white/80">
               No confessions available
             </div>
           )}
@@ -329,12 +332,12 @@ export default function Confessions({ config, theme }: WidgetComponentProps) {
             {showByline && current?.by && (
               <div
                 className={`${isCompact ? 'text-xl' : 'text-sm md:text-base'} font-semibold leading-none`}
-                style={{ color: theme.accent }}
+                style={{ color: accent }}
               >
                 {current.by}
               </div>
             )}
-            <div className="text-xs text-white/60 leading-none">
+            <div className="text-xs text-white/80 leading-none">
               {items.length > 0 ? `${activeIndex + 1} / ${items.length}` : '0 / 0'}
             </div>
           </div>

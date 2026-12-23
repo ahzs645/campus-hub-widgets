@@ -2,7 +2,7 @@
 import { DemoBadge } from '@firstform/campus-hub-widgets-shared';
 import { useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
 import { useEffect, useMemo, useState } from 'react';
-import { WidgetComponentProps, useFitScale } from '@firstform/campus-hub-widget-sdk';
+import { DARK_SURFACE, WidgetComponentProps, inkStyle, useFitScale } from '@firstform/campus-hub-widget-sdk';
 import { AppIcon } from '@firstform/campus-hub-widget-sdk';
 import { buildPowerPointEmbedUrl } from './powerpoint-utils';
 
@@ -43,20 +43,20 @@ function PowerPointDemo({
           transformOrigin: 'center',
         }}
       >
-      <div className="flex h-full flex-col overflow-hidden rounded-[24px] border border-orange-950/10 bg-white shadow-2xl">
+      <div className="flex h-full flex-col overflow-hidden rounded-[24px] border border-orange-950/10 bg-[#fff] shadow-2xl">
         {showTitle && title ? (
           <div
             className="px-4 py-2 text-sm font-semibold text-white"
-            style={{ backgroundColor: theme.primary }}
+            style={{ ...inkStyle(theme.primary), backgroundColor: theme.primary }}
           >
             {title}
           </div>
         ) : null}
 
-        <div className="flex items-center gap-3 border-b border-orange-100 bg-[#d24726] px-4 py-2 text-white">
+        <div className="flex items-center gap-3 border-b border-orange-100 bg-[#cc4322] px-4 py-2 text-white" style={DARK_SURFACE}>
           <AppIcon name="slideshow" className="h-4 w-4" />
           <div className="text-sm font-semibold">Orientation Presentation</div>
-          <div className="ml-auto text-[11px] font-medium text-orange-100">
+          <div className="ml-auto text-[11px] font-medium text-white">
             PowerPoint
           </div>
         </div>
@@ -65,33 +65,33 @@ function PowerPointDemo({
           className="grid flex-1 gap-4 bg-[#fff7f5] p-4"
           style={{ gridTemplateColumns: '1.15fr 0.85fr' }}
         >
-          <div className="flex flex-col justify-between rounded-[22px] bg-gradient-to-br from-[#d24726] via-[#b93b1e] to-[#862814] p-5 text-white">
+          <div className="flex flex-col justify-between rounded-[22px] bg-gradient-to-br from-[#d24726] via-[#b93b1e] to-[#862814] p-5 text-white" style={DARK_SURFACE}>
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/60">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white">
                 Welcome Week
               </div>
               <div className="mt-4 text-3xl font-semibold leading-tight">
                 Everything students need before classes begin.
               </div>
-              <div className="mt-3 max-w-md text-sm leading-relaxed text-white/75">
+              <div className="mt-3 max-w-md text-sm leading-relaxed text-white">
                 Use PowerPoint for campus briefings, digital noticeboards, sponsor decks, and
                 self-advancing wayfinding presentations.
               </div>
             </div>
 
             <div className="mt-6 flex gap-2">
-              <span className="rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#a23218]">
+              <span className="rounded-full bg-[#fff] px-3 py-1.5 text-xs font-semibold text-[#a23218]">
                 Student Services
               </span>
-              <span className="rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white/75">
+              <span className="rounded-full border border-white/20 px-3 py-1.5 text-xs font-semibold text-white/90">
                 Auto-advance ready
               </span>
             </div>
           </div>
 
           <div className="grid gap-3">
-            <div className="rounded-[22px] border border-orange-100 bg-white p-4 shadow-sm">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-orange-400">
+            <div className="rounded-[22px] border border-orange-100 bg-[#fff] p-4 shadow-sm">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-orange-700">
                 Slide Flow
               </div>
               <div className="mt-3 space-y-2">
@@ -105,7 +105,7 @@ function PowerPointDemo({
                     key={item}
                     className="flex items-center gap-3 rounded-2xl bg-orange-50 px-3 py-2 text-sm text-slate-700"
                   >
-                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white text-xs font-semibold text-orange-500 shadow-sm">
+                    <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[#fff] text-xs font-semibold text-orange-700 shadow-sm">
                       {index + 1}
                     </span>
                     <span>{item}</span>
@@ -114,11 +114,11 @@ function PowerPointDemo({
               </div>
             </div>
 
-            <div className="rounded-[22px] border border-orange-100 bg-white p-4 shadow-sm">
-              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-orange-400">
+            <div className="rounded-[22px] border border-orange-100 bg-[#fff] p-4 shadow-sm">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-orange-700">
                 Notes
               </div>
-              <div className="mt-3 rounded-2xl bg-slate-950 px-4 py-4 text-sm leading-relaxed text-white/78">
+              <div className="mt-3 rounded-2xl bg-slate-950 px-4 py-4 text-sm leading-relaxed text-white/78" style={DARK_SURFACE}>
                 Best results come from PowerPoint for the web embed links or public direct `.pptx`
                 files rendered through Office Web Viewer.
               </div>
@@ -177,7 +177,7 @@ export default function PowerPointWidget({ config, theme }: WidgetComponentProps
       >
         <AppIcon name="slideshow" className="mb-3 h-9 w-9 text-white/70" />
         <span className="text-sm text-white/70">No PowerPoint URL configured</span>
-        <span className="mt-1 text-xs text-white/50">
+        <span className="mt-1 text-xs text-white/70">
           Add a PowerPoint embed link or a public .pptx URL in settings
         </span>
       </div>
@@ -190,9 +190,9 @@ export default function PowerPointWidget({ config, theme }: WidgetComponentProps
         className="flex h-full flex-col items-center justify-center p-6 text-center"
         style={{ backgroundColor: `${theme.primary}40` }}
       >
-        <AppIcon name="warning" className="mb-3 h-9 w-9 text-white/75" />
+        <AppIcon name="warning" className="mb-3 h-9 w-9 text-white/90" />
         <span className="text-sm font-medium text-white/80">Unsupported PowerPoint link</span>
-        <span className="mt-2 max-w-md text-xs leading-relaxed text-white/55">
+        <span className="mt-2 max-w-md text-xs leading-relaxed text-white/70">
           Use the official Embed link from PowerPoint for the web, or a public direct `.ppt` or
           `.pptx` file URL that Office Web Viewer can open.
         </span>
@@ -201,11 +201,11 @@ export default function PowerPointWidget({ config, theme }: WidgetComponentProps
   }
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden rounded-lg bg-white">
+    <div className="flex h-full w-full flex-col overflow-hidden rounded-lg bg-[#fff]">
       {showTitle && title ? (
         <div
           className="shrink-0 px-4 py-2 text-sm font-semibold text-white"
-          style={{ backgroundColor: theme.primary }}
+          style={{ ...inkStyle(theme.primary), backgroundColor: theme.primary }}
         >
           {title}
         </div>

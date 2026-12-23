@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { WidgetComponentProps, ThemedContainer, Skeleton } from '@firstform/campus-hub-widget-sdk';
 import { useFitScale } from '@firstform/campus-hub-widget-sdk';
+import { layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 // The word clock grid — each row is a string of characters
 // Active words light up based on the current time
@@ -161,6 +162,7 @@ export default function WordClock({ config, theme }: WidgetComponentProps) {
   const inactiveAlphaHex = Math.round((clamp(inactivePct, 0, 100) / 100) * 255)
     .toString(16)
     .padStart(2, '0');
+  const activeColor = tintOn(layerOn(theme, theme.primary, '08'), theme.accent);
   const inactiveColor = `${theme.accent}${inactiveAlphaHex}`;
   const glowOn = cfg.glow !== false;
   const glowRadius = clamp(fontSize * 0.75, 6, 20);
@@ -214,7 +216,7 @@ export default function WordClock({ config, theme }: WidgetComponentProps) {
                         fontSize,
                         lineHeight: 1,
                         letterSpacing: '0.03em',
-                        color: isActive ? theme.accent : inactiveColor,
+                        color: isActive ? activeColor : inactiveColor,
                         textShadow:
                           isActive && glowOn ? `0 0 ${glowRadius}px ${theme.accent}60` : 'none',
                       }}

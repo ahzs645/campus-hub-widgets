@@ -182,28 +182,28 @@ export default function MacOSIPod({ config }: WidgetComponentProps) {
             />
             <button
               type="button"
-              className="absolute left-1/2 top-[8px] -translate-x-1/2 text-[9px] font-semibold uppercase tracking-[0.28em] text-black/50"
+              className="absolute left-1/2 top-[8px] -translate-x-1/2 text-[9px] font-semibold uppercase tracking-[0.28em] text-black/65"
               onClick={() => seekBy(-15)}
             >
               Menu
             </button>
             <button
               type="button"
-              className="absolute left-[1px] top-1/2 flex h-7 w-[22px] -translate-y-1/2 items-center justify-center text-black/55"
+              className="absolute left-[1px] top-1/2 flex h-7 w-[22px] -translate-y-1/2 items-center justify-center text-black/65"
               onClick={() => seekBy(-10)}
             >
               <SkipBack size={9} />
             </button>
             <button
               type="button"
-              className="absolute right-[1px] top-1/2 flex h-7 w-[22px] -translate-y-1/2 items-center justify-center text-black/55"
+              className="absolute right-[1px] top-1/2 flex h-7 w-[22px] -translate-y-1/2 items-center justify-center text-black/65"
               onClick={() => seekBy(10)}
             >
               <SkipForward size={9} />
             </button>
             <button
               type="button"
-              className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-black/15 bg-[linear-gradient(180deg,#fff_0%,#f0f0f0_100%)] text-black/60 shadow-[0_1px_3px_rgba(0,0,0,0.1)]"
+              className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-black/15 bg-[linear-gradient(180deg,#fff_0%,#f0f0f0_100%)] text-black/65 shadow-[0_1px_3px_rgba(0,0,0,0.1)]"
               style={{
                 width: wheelCenterSize,
                 height: wheelCenterSize,
@@ -242,7 +242,7 @@ export default function MacOSIPod({ config }: WidgetComponentProps) {
             >
               <div
                 className="text-[8px] font-semibold uppercase tracking-[0.18em]"
-                style={{ color: '#47641a', opacity: 0.75 }}
+                style={{ color: '#2c4506' }}
               >
                 Now Playing
               </div>
@@ -275,7 +275,7 @@ export default function MacOSIPod({ config }: WidgetComponentProps) {
                   fontSize: 10,
                   fontWeight: 500,
                   fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
-                  color: '#3a5a10',
+                  color: '#2c4506',
                 }}
               >
                 {playerConfig.artist?.trim() || (playerConfig.audioUrl ? '' : 'Sample artist')}
@@ -285,8 +285,7 @@ export default function MacOSIPod({ config }: WidgetComponentProps) {
                 style={{
                   fontSize: 9,
                   fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
-                  color: '#4b651f',
-                  opacity: 0.8,
+                  color: '#2c4506',
                 }}
               >
                 {playerConfig.album?.trim() || (playerConfig.audioUrl ? '' : 'Sample playlist')}
@@ -324,7 +323,7 @@ export default function MacOSIPod({ config }: WidgetComponentProps) {
                   fontSize: 9,
                   fontWeight: 700,
                   fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
-                  color: '#2a4a00',
+                  color: '#1f3800',
                   letterSpacing: '0.03em',
                 }}
               >
@@ -336,7 +335,7 @@ export default function MacOSIPod({ config }: WidgetComponentProps) {
                   fontSize: 9,
                   fontWeight: 600,
                   fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
-                  color: '#355610',
+                  color: '#1f3800',
                 }}
               >
                 {audioError ? 'Audio unavailable' : isPlaying ? 'Playing' : playerConfig.audioUrl ? 'Paused' : 'Demo'}
@@ -346,7 +345,7 @@ export default function MacOSIPod({ config }: WidgetComponentProps) {
                   fontSize: 9,
                   fontWeight: 700,
                   fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
-                  color: '#2a4a00',
+                  color: '#1f3800',
                   letterSpacing: '0.03em',
                 }}
               >

@@ -1,9 +1,9 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
-import { WidgetComponentProps, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
+import { WidgetComponentProps, useWidgetPreview, readableText } from '@firstform/campus-hub-widget-sdk';
 import { buildCacheKey, buildProxyUrl, fetchJsonWithCache } from '@firstform/campus-hub-widget-sdk';
 import { useAdaptiveFitScale, ThemedContainer } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 import { withFetchTimeout } from '../fetch-timeout';
 
 interface DroughtLevelConfig {
@@ -85,6 +85,8 @@ export default function DroughtLevel({
   theme,
 }: WidgetComponentProps) {
   const cfg = config as DroughtLevelConfig | undefined;
+  const surface = layerOn(theme, theme.primary, '20');
+  const accent = tintOn(surface, theme.accent);
   const preview = useWidgetPreview();
   const apiUrl = cfg?.apiUrl?.trim() || '';
   const selectedBasin = cfg?.basin ?? '';
@@ -226,7 +228,7 @@ export default function DroughtLevel({
   const renderSingle = () => {
     if (!selected) {
       return (
-        <div className="text-sm text-white/50 text-center">
+        <div className="text-sm text-white/70 text-center">
           {isOffSeason ? 'Off season — drought levels not currently monitored' : 'No basin selected'}
         </div>
       );
@@ -243,7 +245,7 @@ export default function DroughtLevel({
         <div className={`flex ${isLandscape ? 'items-center gap-5' : 'flex-col items-center gap-3'} mb-4`}>
           <div
             className="w-20 h-20 rounded-2xl flex items-center justify-center flex-shrink-0"
-            style={{ backgroundColor: info.color, color: info.textColor }}
+            style={{ backgroundColor: info.color, color: readableText(info.color, info.textColor) }}
           >
             {droughtIcon}
           </div>
@@ -251,7 +253,7 @@ export default function DroughtLevel({
             <div className="text-2xl font-bold text-white leading-tight">
               {info.label}
             </div>
-            <div className="text-sm text-white/50 mt-0.5">
+            <div className="text-sm text-white/70 mt-0.5">
               {selected.droughtLevel <= 5 ? `Level ${selected.droughtLevel}` : 'Not monitored'}
               {' \u2022 '}
               {selected.basinName}
@@ -279,21 +281,21 @@ export default function DroughtLevel({
                 width: 0,
               }}
             >
-              <div className="w-3 h-3 bg-white rounded-full border-2 border-gray-800 mx-auto" />
+              <div className="w-3 h-3 bg-[#fff] rounded-full border-2 border-gray-800 mx-auto" />
             </div>
           </div>
         )}
 
         {/* Comments */}
         {selected.comments && (
-          <div className="text-xs text-white/50 mb-2 line-clamp-2">
+          <div className="text-xs text-white/70 mb-2 line-clamp-2">
             {selected.comments}
           </div>
         )}
 
         {/* Date */}
         {dateStr && (
-          <div className="text-xs text-white/40">
+          <div className="text-xs text-white/70">
             Data from {dateStr}
           </div>
         )}
@@ -304,7 +306,7 @@ export default function DroughtLevel({
   const renderOverview = () => {
     if (isOffSeason) {
       return (
-        <div className="text-sm text-white/50 text-center">
+        <div className="text-sm text-white/70 text-center">
           Off season — drought levels not currently monitored
         </div>
       );
@@ -318,7 +320,7 @@ export default function DroughtLevel({
       <>
         {/* Summary bar */}
         <div className="mb-3">
-          <div className="flex justify-between text-[10px] text-white/40 mb-1">
+          <div className="flex justify-between text-[10px] text-white/70 mb-1">
             <span>Normal</span>
             <span>Exceptional</span>
           </div>
@@ -339,7 +341,7 @@ export default function DroughtLevel({
               width: 0,
             }}
           >
-            <div className="w-3 h-3 bg-white rounded-full border-2 border-gray-800 mx-auto" />
+            <div className="w-3 h-3 bg-[#fff] rounded-full border-2 border-gray-800 mx-auto" />
           </div>
         </div>
 
@@ -351,7 +353,7 @@ export default function DroughtLevel({
                 className="w-2 h-2 rounded-full inline-block"
                 style={{ backgroundColor: d.color }}
               />
-              <span className="text-[10px] text-white/50">{levelCounts[i]}</span>
+              <span className="text-[10px] text-white/70">{levelCounts[i]}</span>
             </div>
           ))}
         </div>
@@ -366,8 +368,8 @@ export default function DroughtLevel({
                   className="w-2 h-2 rounded-full flex-shrink-0"
                   style={{ backgroundColor: info.color }}
                 />
-                <span className="text-white/60 truncate flex-1">{b.basinName}</span>
-                <span className="text-white/40 text-xs flex-shrink-0">L{b.droughtLevel}</span>
+                <span className="text-white/80 truncate flex-1">{b.basinName}</span>
+                <span className="text-white/70 text-xs flex-shrink-0">L{b.droughtLevel}</span>
               </div>
             );
           })}
@@ -395,13 +397,13 @@ export default function DroughtLevel({
       >
         {/* Header */}
         <div className={`flex items-center gap-2 text-sm font-medium mb-1 ${!isLandscape ? 'justify-center' : ''}`}>
-          <span className="opacity-70 truncate" style={{ color: theme.accent }}>
+          <span className="truncate" style={{ color: accent }}>
             {displayMode === 'single' && selected
               ? `${selected.basinName} \u2014 Drought Level`
               : 'BC Drought Levels'}
           </span>
           {isDemo && (
-            <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/50">Demo</span>
+            <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/70">Demo</span>
           )}
         </div>
 
@@ -411,18 +413,18 @@ export default function DroughtLevel({
               <SourceUnavailable label="Drought levels" detail={error} />
             </div>
           ) : (
-            <div className="flex-1 flex items-center justify-center text-sm text-white/50">Loading drought levels…</div>
+            <div className="flex-1 flex items-center justify-center text-sm text-white/70">Loading drought levels…</div>
           )
         ) : displayMode === 'single' ? renderSingle() : renderOverview()}
 
         {/* Error */}
         {hasData && error && (
-          <div className="mt-2 text-sm text-red-400 truncate">{error}</div>
+          <div className="mt-2 text-sm truncate" style={{ color: tintOn(surface, '#f87171') }}>{error}</div>
         )}
 
         {/* Last updated */}
         {lastUpdated && !error && (
-          <div className="mt-auto text-sm text-white/40">
+          <div className="mt-auto text-sm text-white/70">
             Updated{' '}
             {lastUpdated.toLocaleTimeString([], {
               hour: '2-digit',

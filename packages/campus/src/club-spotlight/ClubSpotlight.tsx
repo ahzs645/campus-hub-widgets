@@ -1,5 +1,5 @@
 'use client';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 import { useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
 import { createDemoImage, DemoBadge } from '@firstform/campus-hub-widgets-shared';
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -147,8 +147,11 @@ export default function ClubSpotlight({ config, theme }: WidgetComponentProps) {
   });
 
   if (!isDemo && clubs.length === 0) {
-    return <ThemedContainer theme={theme}>{error ? <SourceUnavailable label="Clubs" detail={error} /> : <span className="text-sm text-white/60">Loading clubs…</span>}</ThemedContainer>;
+    return <ThemedContainer theme={theme}>{error ? <SourceUnavailable label="Clubs" detail={error} /> : <span className="text-sm text-white/80">Loading clubs…</span>}</ThemedContainer>;
   }
+
+  const surface = layerOn(theme, theme.primary, '20');
+  const accent = tintOn(surface, theme.accent);
 
   return (
     <ThemedContainer
@@ -181,7 +184,7 @@ export default function ClubSpotlight({ config, theme }: WidgetComponentProps) {
             />
           ) : (
             <div
-              className="w-full h-full flex items-center justify-center text-4xl font-bold text-white/30"
+              className="w-full h-full flex items-center justify-center text-4xl font-bold text-white/70"
               style={{ backgroundColor: `${theme.primary}60` }}
             >
               {current?.name?.charAt(0) || '?'}
@@ -195,7 +198,7 @@ export default function ClubSpotlight({ config, theme }: WidgetComponentProps) {
           {isLandscape && (
             <div
               className="mb-2 text-sm font-semibold uppercase tracking-wide"
-              style={{ color: theme.accent }}
+              style={{ color: accent }}
             >
               Club Spotlight
             </div>
@@ -203,7 +206,7 @@ export default function ClubSpotlight({ config, theme }: WidgetComponentProps) {
           {!isLandscape && (
             <div
               className="mb-4 text-sm font-semibold uppercase tracking-wide"
-              style={{ color: theme.accent }}
+              style={{ color: accent }}
             >
               Club Spotlight
             </div>
@@ -216,7 +219,7 @@ export default function ClubSpotlight({ config, theme }: WidgetComponentProps) {
             {current?.name || 'Loading...'}
           </div>
 
-          {error && !isDemo && <div className="text-xs text-rose-200 mt-2">Update failed</div>}
+          {error && !isDemo && <div className="text-xs mt-2" style={{ color: tintOn(surface, '#fecdd3') }}>Update failed</div>}
 
         </div>
 
@@ -230,7 +233,7 @@ export default function ClubSpotlight({ config, theme }: WidgetComponentProps) {
               style={{ objectFit: 'contain' }}
             />
             {qrLabel && (
-              <span className="text-[9px] text-white/50 mt-1 whitespace-nowrap">{qrLabel}</span>
+              <span className="text-[9px] text-white/70 mt-1 whitespace-nowrap">{qrLabel}</span>
             )}
           </div>
         )}

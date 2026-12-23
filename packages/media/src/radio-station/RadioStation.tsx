@@ -1,8 +1,8 @@
 'use client';
-import { createDemoImage, DemoBadge } from '@firstform/campus-hub-widgets-shared';
+import { createDemoImage, DemoBadge, tintOn } from '@firstform/campus-hub-widgets-shared';
 import { useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AppIcon, WidgetComponentProps, buildProxyUrl, normalizeSourcePayload, resolveSourceAdapter, type RadioNowPlaying } from '@firstform/campus-hub-widget-sdk';
+import { AppIcon, WidgetComponentProps, mixColors, themeTone, buildProxyUrl, normalizeSourcePayload, resolveSourceAdapter, type RadioNowPlaying } from '@firstform/campus-hub-widget-sdk';
 import { clampPollInterval } from './meta';
 
 export type RadioPlayerMode = 'none' | 'audio' | 'embed';
@@ -60,20 +60,26 @@ const DEMO_TRACKS: RadioNowPlaying[] = [
   },
 ];
 
+const MINT = '#d0fae5';
+const ROSE = '#ffccd3';
+
 function StatusChip({
   state,
   hasTrack,
+  surface,
 }: {
   state: MetadataState;
   hasTrack: boolean;
+  surface: string;
 }) {
   const styles = {
     idle: 'bg-white/10 text-white/70',
     loading: 'bg-white/10 text-white/85',
-    live: 'bg-emerald-400/15 text-emerald-100',
-    stale: 'bg-amber-400/15 text-amber-100',
-    error: 'bg-rose-400/15 text-rose-100',
+    live: 'bg-emerald-400/15',
+    stale: 'bg-amber-400/15',
+    error: 'bg-rose-400/15',
   }[state];
+  const tint = { idle: '', loading: '', live: MINT, stale: '#fef3c6', error: '#ffe4e6' }[state];
 
   const label = {
     idle: hasTrack ? 'Ready' : 'Waiting',
@@ -84,7 +90,7 @@ function StatusChip({
   }[state];
 
   return (
-    <span className={`rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] ${styles}`}>
+    <span className={`rounded-full px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] ${styles}`} style={tint ? { color: tintOn(surface, tint) } : undefined}>
       {label}
     </span>
   );
@@ -268,6 +274,9 @@ export default function RadioStation({ config, theme }: WidgetComponentProps) {
     };
   }, [audioUrl, autoplay, playerMode]);
 
+  // The gradient's strongest tint of the display's background; coloured text is chosen against it.
+  const surface = mixColors(theme.accent, theme.background, 0.33);
+  const scrim = themeTone(theme) === 'dark' ? '4,8,14' : '255,255,255';
   const trackArtwork = nowPlaying?.artworkUrl || artworkUrl;
   const effectiveStationName = stationName || (demoMode ? 'Campus Radio' : 'Radio Station');
   const effectiveProvider = provider || stationTagline || 'Radio Station';
@@ -327,7 +336,10 @@ export default function RadioStation({ config, theme }: WidgetComponentProps) {
         containerType: 'size',
       }}
     >
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.08),transparent_28%),linear-gradient(180deg,rgba(4,8,14,0.08),rgba(4,8,14,0.32))]" />
+      <div
+        className="absolute inset-0"
+        style={{ background: `radial-gradient(circle at top left, rgba(255,255,255,0.08), transparent 28%), linear-gradient(180deg, rgba(${scrim},0.08), rgba(${scrim},0.32))` }}
+      />
 
       <div className="relative z-10 flex h-full flex-col p-5">
         <div className="flex items-start justify-between gap-3">
@@ -335,12 +347,12 @@ export default function RadioStation({ config, theme }: WidgetComponentProps) {
             <div className="break-words text-[clamp(1rem,3.1cqi,2rem)] font-semibold leading-tight">
               {effectiveStationName}
             </div>
-            <div className="mt-1 break-words text-[clamp(0.8rem,1.45cqi,1.15rem)] text-white/65">
+            <div className="mt-1 break-words text-[clamp(0.8rem,1.45cqi,1.15rem)] text-white/70">
               {topLine || effectiveProvider}
             </div>
           </div>
           <div className="flex flex-col items-end gap-2">
-            {demoMode ? <span className="rounded-full bg-white/15 px-3 py-1 text-xs">Demo</span> : <StatusChip state={metadataState} hasTrack={Boolean(nowPlaying)} />}
+            {demoMode ? <span className="rounded-full bg-white/15 px-3 py-1 text-xs">Demo</span> : <StatusChip state={metadataState} hasTrack={Boolean(nowPlaying)} surface={surface} />}
           </div>
         </div>
 
@@ -355,14 +367,14 @@ export default function RadioStation({ config, theme }: WidgetComponentProps) {
                 />
               ) : (
                 <div className="flex h-full w-20 items-center justify-center">
-                  <AppIcon name="music" className="h-8 w-8 text-white/55" />
+                  <AppIcon name="music" className="h-8 w-8 text-white/70" />
                 </div>
               )}
             </div>
           ) : null}
 
           <div className="min-w-0 flex-1">
-            <div className="text-[clamp(0.66rem,1.05cqi,0.9rem)] font-semibold uppercase tracking-[0.18em] text-emerald-100/70">
+            <div className="text-[clamp(0.66rem,1.05cqi,0.9rem)] font-semibold uppercase tracking-[0.18em]" style={{ color: tintOn(surface, MINT) }}>
               {demoMode ? 'Sample track' : nowPlaying?.showName ? 'On Air' : 'Now Playing'}
             </div>
             <div className="mt-2 break-words text-[clamp(1.1rem,4.8cqi,3rem)] font-semibold leading-tight">
@@ -373,19 +385,19 @@ export default function RadioStation({ config, theme }: WidgetComponentProps) {
             </div>
 
             {nowPlaying?.album ? (
-              <div className="mt-2 break-words text-[clamp(0.76rem,1.45cqi,1.1rem)] text-white/55">
+              <div className="mt-2 break-words text-[clamp(0.76rem,1.45cqi,1.1rem)] text-white/70">
                 Album: {nowPlaying.album}
               </div>
             ) : null}
 
             {statusDetail ? (
-              <div className="mt-4 rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-sm text-white/65">
+              <div className="mt-4 rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-sm text-white/80">
                 {statusDetail}
               </div>
             ) : null}
 
             {(showTimestamp && !demoMode && (lastCheckedAt || nowPlaying?.timestamp)) ? (
-              <div className="mt-3 text-xs text-white/45">
+              <div className="mt-3 text-xs text-white/70">
                 {nowPlaying?.timestamp
                   ? `Station timestamp: ${nowPlaying.timestamp}`
                   : lastCheckedAt
@@ -395,7 +407,7 @@ export default function RadioStation({ config, theme }: WidgetComponentProps) {
             ) : null}
 
             {metadataError && metadataState === 'error' ? (
-              <div className="mt-3 text-sm text-rose-200/85">{metadataError}</div>
+              <div className="mt-3 text-sm" style={{ color: tintOn(surface, ROSE) }}>{metadataError}</div>
             ) : null}
           </div>
         </div>
@@ -403,11 +415,11 @@ export default function RadioStation({ config, theme }: WidgetComponentProps) {
         {playerMode === 'audio' && audioUrl && !demoMode ? (
           <div className="relative z-10 mt-4 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-black/25 px-4 py-3">
             <div className="min-w-0">
-              <div className="text-xs font-semibold uppercase tracking-[0.18em] text-white/50">
+              <div className="text-xs font-semibold uppercase tracking-[0.18em] text-white/70">
                 Live Stream
               </div>
               <div className="flex items-center gap-2 pt-1 text-sm text-white/75">
-                <span className={`inline-flex gap-1 ${isPlaying ? 'text-emerald-200' : 'text-white/40'}`}>
+                <span className={`inline-flex gap-1 ${isPlaying ? '' : 'text-white/70'}`} style={isPlaying ? { color: tintOn(surface, '#a4f4cf') } : undefined}>
                   <span className={`h-3 w-1 rounded-full bg-current ${isPlaying ? 'animate-pulse' : ''}`} />
                   <span className={`mt-0.5 h-2.5 w-1 rounded-full bg-current ${isPlaying ? 'animate-pulse [animation-delay:120ms]' : ''}`} />
                   <span className={`mt-1 h-2 w-1 rounded-full bg-current ${isPlaying ? 'animate-pulse [animation-delay:240ms]' : ''}`} />
@@ -435,7 +447,7 @@ export default function RadioStation({ config, theme }: WidgetComponentProps) {
         ) : null}
 
         {audioError ? (
-          <div className="relative z-10 mt-2 text-sm text-rose-200/90">
+          <div className="relative z-10 mt-2 text-sm" style={{ color: tintOn(surface, ROSE) }}>
             {audioError}
           </div>
         ) : null}
@@ -453,7 +465,7 @@ export default function RadioStation({ config, theme }: WidgetComponentProps) {
         ) : null}
 
         {websiteUrl && !demoMode ? (
-          <div className="relative z-10 mt-4 flex items-center justify-between text-sm text-white/60">
+          <div className="relative z-10 mt-4 flex items-center justify-between text-sm text-white/70">
             <span>
               {metadataUrl ? `Polling every ${pollIntervalSeconds}s` : 'Station link configured'}
             </span>

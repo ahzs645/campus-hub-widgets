@@ -1,5 +1,6 @@
 'use client';
 
+import { fadedInk } from '@firstform/campus-hub-widgets-shared';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { type WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
 import { MACOS_UI_FONT, MacOSDashboardSurface } from '../shared/ui';
@@ -128,7 +129,7 @@ export default function MacOSClock({ config }: WidgetComponentProps) {
               textAnchor="middle"
               fontSize="11"
               fontWeight="700"
-              fill="rgba(255,255,255,0.7)"
+              fill={fadedInk(80)}
               style={{ fontFamily: MACOS_UI_FONT }}
             >
               {digitalTime}
@@ -194,7 +195,7 @@ export default function MacOSClock({ config }: WidgetComponentProps) {
             textAnchor="middle"
             fontSize="12"
             fontWeight="700"
-            fill="rgba(255,255,255,0.8)"
+            fill={fadedInk(80)}
             style={{ fontFamily: MACOS_UI_FONT }}
           >
             {cityLabel}

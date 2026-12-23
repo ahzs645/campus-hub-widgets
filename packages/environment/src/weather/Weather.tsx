@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
-import { WidgetComponentProps, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
+import { WidgetComponentProps, useWidgetPreview, DARK_SURFACE } from '@firstform/campus-hub-widget-sdk';
 import {
   buildCacheKey,
   buildProxyUrl,
@@ -12,7 +12,7 @@ import {
 import { useAdaptiveFitScale, ThemedContainer, IconText } from '@firstform/campus-hub-widget-sdk';
 import { AppIcon } from '@firstform/campus-hub-widget-sdk';
 import type { IconName, NormalizedWeatherObservation } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 import { withFetchTimeout } from '../fetch-timeout';
 import { DISPLAY_MODE_PRESETS } from './meta';
 
@@ -266,6 +266,8 @@ const weatherFromObservation = (
 
 export default function Weather({ config, theme }: WidgetComponentProps) {
   const weatherConfig = config as WeatherConfig | undefined;
+  const surface = layerOn(theme, theme.primary, '20');
+  const accent = tintOn(surface, theme.accent);
   const preview = useWidgetPreview();
   const units = weatherConfig?.units ?? 'fahrenheit';
   const location = weatherConfig?.location ?? 'Campus';
@@ -471,6 +473,7 @@ export default function Weather({ config, theme }: WidgetComponentProps) {
       <div
         className="relative flex h-full min-h-0 flex-col overflow-hidden rounded-[20px]"
         style={{
+          ...DARK_SURFACE,
           background:
             'linear-gradient(180deg, rgba(50,50,50,0.8) 0%, rgba(25,25,25,0.85) 100%)',
           border: '1px solid rgba(255,255,255,0.1)',
@@ -615,7 +618,7 @@ export default function Weather({ config, theme }: WidgetComponentProps) {
         {isUnavailable ? (
           <SourceUnavailable label="Weather" detail={error} />
         ) : (
-          <div className="text-sm text-white/50">Loading weather…</div>
+          <div className="text-sm text-white/70">Loading weather…</div>
         )}
       </ThemedContainer>
     );
@@ -642,12 +645,12 @@ export default function Weather({ config, theme }: WidgetComponentProps) {
         {(show.location || isDemo) && (
           <div className={`mb-1 flex items-center gap-2 ${!isLandscape ? 'justify-center' : ''}`}>
             {show.location && (
-              <span className="text-lg font-medium opacity-70" style={{ color: theme.accent }}>
+              <span className="text-lg font-medium" style={{ color: accent }}>
                 {weather.location}
               </span>
             )}
             {isDemo && (
-              <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/50">Demo</span>
+              <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/70">Demo</span>
             )}
           </div>
         )}
@@ -687,7 +690,7 @@ export default function Weather({ config, theme }: WidgetComponentProps) {
                 </div>
               )}
               {show.windGust && weather.windGust != null && (
-                <div className="text-base text-white/50">
+                <div className="text-base text-white/70">
                   Gusts: {weather.windGust} {windUnit}
                 </div>
               )}
@@ -697,7 +700,7 @@ export default function Weather({ config, theme }: WidgetComponentProps) {
 
         {/* Detail items */}
         {(show.humidity || (show.wind && show.temperature) || show.pressure || show.dewPoint || show.precipitation) && (
-          <div className={`mt-4 flex flex-wrap gap-x-5 gap-y-1 text-base text-white/60 ${!isLandscape ? 'justify-center' : ''}`}>
+          <div className={`mt-4 flex flex-wrap gap-x-5 gap-y-1 text-base text-white/80 ${!isLandscape ? 'justify-center' : ''}`}>
             {show.humidity && (
               <IconText icon={<AppIcon name="droplets" className="w-4 h-4" />} gap="1.5">
                 <span>{weather.humidity}%</span>
@@ -707,7 +710,7 @@ export default function Weather({ config, theme }: WidgetComponentProps) {
               <IconText icon={<AppIcon name="wind" className="w-4 h-4" />} gap="1.5">
                 <span>{weather.wind} {windUnit}</span>
                 {show.windGust && weather.windGust != null && (
-                  <span className="text-white/40">(gust {weather.windGust})</span>
+                  <span className="text-white/70">(gust {weather.windGust})</span>
                 )}
               </IconText>
             )}
@@ -731,14 +734,14 @@ export default function Weather({ config, theme }: WidgetComponentProps) {
 
         {/* Refresh failed but the last-good reading is still shown */}
         {error && (
-          <div className="mt-2 text-sm text-red-400 truncate">
+          <div className="mt-2 text-sm truncate" style={{ color: tintOn(surface, '#f87171') }}>
             {error}
           </div>
         )}
 
         {/* Last updated (doubles as the stale indicator after a failed refresh) */}
         {show.lastUpdated && lastUpdated && (
-          <div className={`mt-2 text-sm text-white/40 ${!isLandscape ? 'text-center' : ''}`}>
+          <div className={`mt-2 text-sm text-white/70 ${!isLandscape ? 'text-center' : ''}`}>
             Updated {lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
           </div>
         )}

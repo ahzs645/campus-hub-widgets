@@ -1,8 +1,8 @@
 'use client';
 import { useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
-import { createDemoImage, DemoBadge } from '@firstform/campus-hub-widgets-shared';
+import { createDemoImage, DemoBadge, tintOn } from '@firstform/campus-hub-widgets-shared';
 import { useState, useEffect, useCallback } from 'react';
-import { WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
+import { DARK_SURFACE, WidgetComponentProps, inkStyle } from '@firstform/campus-hub-widget-sdk';
 import {
   fetchJsonWithCache,
   fetchTextWithCache,
@@ -246,7 +246,7 @@ export default function PosterCarousel({ config, theme }: WidgetComponentProps) 
         {isUnavailable ? (
           <SourceUnavailable label="Posters" detail={error} />
         ) : (
-          <span className="text-white/50">
+          <span className="text-white/70">
             {dataSource === 'default' ? 'No posters available' : 'Loading posters…'}
           </span>
         )}
@@ -255,7 +255,7 @@ export default function PosterCarousel({ config, theme }: WidgetComponentProps) 
   }
 
   return (
-    <div className="relative h-full rounded-2xl overflow-hidden shadow-2xl group">
+    <div className="relative h-full rounded-2xl overflow-hidden shadow-2xl group" style={DARK_SURFACE}>
       {/* Background image with Ken Burns effect */}
       <div
         data-layout-diagnostic-ignore="true"
@@ -350,7 +350,7 @@ export default function PosterCarousel({ config, theme }: WidgetComponentProps) 
       {dataSource === 'source' && sourceLabel && (
         <div
           className="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-semibold text-white/90 backdrop-blur-sm"
-          style={{ backgroundColor: `${theme.primary}99` }}
+          style={{ ...inkStyle(theme.primary), backgroundColor: `${theme.primary}99` }}
         >
           {sourceLabel}
         </div>
@@ -359,8 +359,8 @@ export default function PosterCarousel({ config, theme }: WidgetComponentProps) 
       {/* Sample posters shown only while no source is configured. */}
       {isDemo && (
         <div
-          className="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-semibold text-white/70 backdrop-blur-sm"
-          style={{ backgroundColor: `${theme.primary}99` }}
+          className="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-semibold text-white/90 backdrop-blur-sm"
+          style={{ ...inkStyle(theme.primary), backgroundColor: `${theme.primary}99` }}
         >
           Demo
         </div>
@@ -369,8 +369,8 @@ export default function PosterCarousel({ config, theme }: WidgetComponentProps) 
       {/* Refresh failed but last-good posters are still shown. */}
       {dataSource !== 'default' && error && (
         <div
-          className="absolute top-3 right-3 max-w-[60%] truncate px-3 py-1 rounded-full text-xs font-medium text-red-200 backdrop-blur-sm"
-          style={{ backgroundColor: `${theme.primary}99` }}
+          className="absolute top-3 right-3 max-w-[60%] truncate px-3 py-1 rounded-full text-xs font-medium backdrop-blur-sm"
+          style={{ backgroundColor: `${theme.primary}99`, color: tintOn(theme.primary, '#ffc9c9') }}
           title={error}
         >
           Update failed – showing last loaded posters

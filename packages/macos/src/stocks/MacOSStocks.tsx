@@ -1,5 +1,5 @@
 'use client';
-import { useFitScale, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
+import { DARK_SURFACE, useFitScale, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
 
 import { useEffect, useMemo, useState } from 'react';
 import { buildCacheKey, fetchJsonWithCache, type WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
@@ -138,6 +138,7 @@ export default function MacOSStocks({ config }: WidgetComponentProps) {
       <div
         className="flex h-full min-h-0 items-center justify-center rounded-[20px]"
         style={{
+          ...DARK_SURFACE,
           background: 'linear-gradient(180deg, #1B3A5C 0%, #0F2844 40%, #0A1E36 100%)',
           boxShadow:
             '0 8px 24px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.14)',
@@ -155,6 +156,7 @@ export default function MacOSStocks({ config }: WidgetComponentProps) {
     <div
       className="relative flex h-full w-full min-h-0 flex-col overflow-hidden rounded-[20px]"
       style={{
+        ...DARK_SURFACE,
         fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
         background: 'linear-gradient(180deg, #1B3A5C 0%, #0F2844 40%, #0A1E36 100%)',
         boxShadow:
@@ -162,7 +164,7 @@ export default function MacOSStocks({ config }: WidgetComponentProps) {
       }}
     >
       {error ? (
-        <div className="flex h-full min-h-0 items-center justify-center px-4 text-center text-[12px] text-white/55">
+        <div className="flex h-full min-h-0 items-center justify-center px-4 text-center text-[12px] text-white/80">
           {error}
         </div>
       ) : (
@@ -220,8 +222,8 @@ export default function MacOSStocks({ config }: WidgetComponentProps) {
                       color: '#FFF',
                       background:
                         quote.change >= 0
-                          ? 'linear-gradient(180deg, #3DA03D 0%, #2D7E2D 100%)'
-                          : 'linear-gradient(180deg, #D94040 0%, #B52F2F 100%)',
+                          ? 'linear-gradient(180deg, #2F822F 0%, #256B25 100%)'
+                          : 'linear-gradient(180deg, #CC3939 0%, #B52F2F 100%)',
                     }}
                   >
                     {quote.change >= 0 ? '+' : ''}
@@ -243,7 +245,7 @@ export default function MacOSStocks({ config }: WidgetComponentProps) {
                   style={{
                     fontSize: 11,
                     fontWeight: range === option.value ? 700 : 400,
-                    color: range === option.value ? '#FFF' : 'rgba(255,255,255,0.45)',
+                    color: range === option.value ? '#FFF' : 'rgba(255,255,255,0.75)',
                     background:
                       range === option.value ? 'rgba(255,255,255,0.15)' : 'transparent',
                     borderRadius: 9999,
@@ -262,11 +264,11 @@ export default function MacOSStocks({ config }: WidgetComponentProps) {
               {data && data.chart.length > 1 ? (
                 <PriceChart values={data.chart.map((point) => point.close)} />
               ) : data ? (
-                <div className="flex h-28 items-center justify-center text-sm text-white/35">
+                <div className="flex h-28 items-center justify-center text-sm text-white/75">
                   History unavailable
                 </div>
               ) : (
-                <div className="flex h-28 items-center justify-center text-sm text-white/45">
+                <div className="flex h-28 items-center justify-center text-sm text-white/75">
                   Loading chart…
                 </div>
               )}
@@ -276,12 +278,12 @@ export default function MacOSStocks({ config }: WidgetComponentProps) {
               className="mt-1 text-center"
               style={{
                 fontSize: 10,
-                color: 'rgba(255,255,255,0.3)',
+                color: 'rgba(255,255,255,0.75)',
                 letterSpacing: '0.02em',
               }}
             >
               {isDemo ? (
-                <span className="rounded-full bg-white/10 px-2 py-0.5 text-white/60">Demo</span>
+                <span className="rounded-full bg-white/10 px-2 py-0.5 text-white/80">Demo</span>
               ) : (
                 'Delayed'
               )}

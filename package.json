@@ -10,7 +10,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@firstform/campus-hub-widget-sdk": "github:ahzs645/campus-hub-widget-sdk#a4c75dd0c6923946ce86785173660592ea7f42bc",
+    "@firstform/campus-hub-widget-sdk": "github:ahzs645/campus-hub-widget-sdk#f25a36cb690945d65614780cb72fbc9cc9196469",
     "@types/react-dom": "^19.0.0",
     "react-dom": "^19.0.0",
     "typescript": "^5.7.2",

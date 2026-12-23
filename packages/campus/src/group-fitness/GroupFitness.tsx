@@ -1,8 +1,8 @@
 'use client';
-import { useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
+import { useWidgetPreview, themeTone } from '@firstform/campus-hub-widget-sdk';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppIcon, buildCacheKey, buildProxyUrl, fetchTextWithCache, getTodayWeekday, getCorsProxyUrl, normalizeSourcePayload, resolveSourceAdapter, useAdaptiveFitScale, type GroupFitnessSection, type GroupFitnessViewMode, type ParsedGroupFitnessSchedule, type WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 interface GroupFitnessConfig {
   title?: string;
@@ -263,6 +263,9 @@ export default function GroupFitness({
       ? 'No class instances were found for this selection.'
       : 'No classes were found for this day.');
 
+  // Panels sit back from the gradient: darker on a dark display, lighter on a light one.
+  const dark = themeTone(theme) === 'dark';
+
   return (
     <div
       ref={containerRef}
@@ -282,34 +285,34 @@ export default function GroupFitness({
       >
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <div className="flex items-center gap-2 text-[13px] uppercase tracking-[0.18em] text-white/50">
+            <div className="flex items-center gap-2 text-[13px] uppercase tracking-[0.18em] text-white/70">
               <AppIcon name="calendar" className="w-4 h-4" />
               <span>{viewMode === 'class' ? 'By Class' : 'By Day'}</span>
             </div>
             <div className="mt-2 text-[28px] font-semibold leading-tight text-white">{title}</div>
-            <div className="mt-1 text-[18px] font-medium leading-tight" style={{ color: theme.accent }}>
+            <div className="mt-1 text-[18px] font-medium leading-tight" style={{ color: tintOn(layerOn(theme, theme.primary, '55'), theme.accent) }}>
               {section?.title ?? (viewMode === 'class' ? 'Choose a class' : 'Choose a day')}
             </div>
           </div>
 
           {isDemo && (
-            <span className="shrink-0 self-center rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/50">Demo</span>
+            <span className="shrink-0 self-center rounded-full bg-white/10 px-2 py-0.5 text-xs text-white/70">Demo</span>
           )}
 
           {showSemester && schedule && (
-            <div className="shrink-0 rounded-xl border border-white/10 bg-black/15 px-3 py-2 text-right">
-              <div className="text-[12px] uppercase tracking-[0.14em] text-white/45">Semester</div>
+            <div className={`shrink-0 rounded-xl border border-white/10 ${dark ? 'bg-black/15' : 'bg-[#fff]/40'} px-3 py-2 text-right`}>
+              <div className="text-[12px] uppercase tracking-[0.14em] text-white/70">Semester</div>
               <div className="text-[16px] font-semibold text-white">{schedule.semesterLabel}</div>
               {schedule.semesterDates && (
-                <div className="text-[12px] text-white/55">{schedule.semesterDates}</div>
+                <div className="text-[12px] text-white/70">{schedule.semesterDates}</div>
               )}
             </div>
           )}
         </div>
 
-        <div className="mt-4 flex-1 min-h-0 rounded-2xl border border-white/10 bg-black/20 p-4 overflow-hidden">
+        <div className={`mt-4 flex-1 min-h-0 rounded-2xl border border-white/10 ${dark ? 'bg-black/20' : 'bg-[#fff]/40'} p-4 overflow-hidden`}>
           {isLoading ? (
-            <div className="flex h-full items-center justify-center text-center text-[15px] text-white/55">
+            <div className="flex h-full items-center justify-center text-center text-[15px] text-white/70">
               Loading fitness schedule...
             </div>
           ) : isUnavailable ? (
@@ -317,7 +320,7 @@ export default function GroupFitness({
           ) : section ? (
             <div className="flex h-full min-h-0 flex-col">
               <div
-                className={`grid ${rowColumns} gap-3 border-b border-white/10 pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/45`}
+                className={`grid ${rowColumns} gap-3 border-b border-white/10 pb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-white/70`}
               >
                 <div>{firstColumnLabel}</div>
                 <div>Time</div>
@@ -339,7 +342,7 @@ export default function GroupFitness({
                       <div className="min-w-0">
                         <div className="truncate text-[14px] text-white/85">{row.time || 'TBA'}</div>
                         {row.note && (
-                          <div className="mt-0.5 truncate text-[11px] italic text-white/45">{row.note}</div>
+                          <div className="mt-0.5 truncate text-[11px] italic text-white/70">{row.note}</div>
                         )}
                       </div>
 
@@ -354,24 +357,24 @@ export default function GroupFitness({
                 </VerticalTicker>
               ) : (
                 <div className="flex flex-1 items-center justify-center text-center">
-                  <div className="max-w-[360px] text-[15px] leading-relaxed text-white/65">{emptyStateText}</div>
+                  <div className="max-w-[360px] text-[15px] leading-relaxed text-white/80">{emptyStateText}</div>
                 </div>
               )}
 
               {viewMode === 'class' && showDescription && section.description && visibleRows.length > 0 && (
-                <div className="mt-3 rounded-xl bg-white/5 px-3 py-2 text-[12px] leading-relaxed text-white/60 line-clamp-3">
+                <div className="mt-3 rounded-xl bg-white/5 px-3 py-2 text-[12px] leading-relaxed text-white/80 line-clamp-3">
                   {section.description}
                 </div>
               )}
             </div>
           ) : (
-            <div className="flex h-full items-center justify-center text-center text-[15px] text-white/55">
+            <div className="flex h-full items-center justify-center text-center text-[15px] text-white/70">
               No schedule data was found.
             </div>
           )}
         </div>
 
-        <div className="mt-3 flex items-center justify-between gap-4 text-[12px] text-white/45">
+        <div className="mt-3 flex items-center justify-between gap-4 text-[12px] text-white/70">
           <div className="min-w-0 truncate">
             {error && schedule
               ? error

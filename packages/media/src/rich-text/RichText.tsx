@@ -1,6 +1,7 @@
 'use client';
 import { useRef, useEffect, useState, useCallback } from 'react';
-import { WidgetComponentProps, FadeOverlay } from '@firstform/campus-hub-widget-sdk';
+import { WidgetComponentProps, FadeOverlay, readableText } from '@firstform/campus-hub-widget-sdk';
+import { layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 interface RichTextConfig {
   content?: string;
@@ -100,7 +101,7 @@ export default function RichText({ config, theme }: WidgetComponentProps) {
   }, [checkOverflow, content, fontSize]);
 
   const html = markdownToHtml(content);
-  const resolvedColor = textColor || theme.accent;
+  const resolvedColor = textColor || tintOn(theme.background, theme.accent);
 
   // Total travel distance: content must fully scroll through the viewport
   const totalTravel = contentHeight + containerHeight;
@@ -148,8 +149,8 @@ export default function RichText({ config, theme }: WidgetComponentProps) {
       {/* Sample announcements shown only while no content is configured. */}
       {isDemo && (
         <div
-          className="absolute top-3 right-3 z-10 px-3 py-1 rounded-full text-xs font-semibold text-white/70 backdrop-blur-sm"
-          style={{ backgroundColor: `${theme.primary}99` }}
+          className="absolute top-3 right-3 z-10 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm"
+          style={{ color: readableText(layerOn(theme, theme.primary, '99'), '#ffffff', 4.5), backgroundColor: `${theme.primary}99` }}
         >
           Demo
         </div>

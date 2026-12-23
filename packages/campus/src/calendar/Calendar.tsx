@@ -5,7 +5,7 @@ import { WidgetComponentProps, useLoopingAutoScroll } from '@firstform/campus-hu
 import { AppIcon, ThemedContainer } from '@firstform/campus-hub-widget-sdk';
 import { buildCacheKey, buildProxyUrl, fetchTextWithCache } from '@firstform/campus-hub-widget-sdk';
 import { parseICal } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 interface CalendarEvent {
   title: string;
@@ -187,6 +187,9 @@ export default function CalendarWidget({ config, theme }: WidgetComponentProps) 
     customTitle,
   ]);
 
+  const surface = layerOn(theme, theme.primary, '10');
+  const accent = tintOn(surface, theme.accent);
+
   return (
     <ThemedContainer
       theme={theme}
@@ -197,16 +200,16 @@ export default function CalendarWidget({ config, theme }: WidgetComponentProps) 
       <div className="flex h-full min-h-0 w-full flex-col">
         {/* Header */}
         <div className="flex items-center gap-3 px-5 py-4 shrink-0" style={{ borderBottom: `1px solid ${theme.accent}20` }}>
-          <span style={{ color: theme.accent }}><AppIcon name="calendarRange" className="w-5 h-5" /></span>
+          <span style={{ color: accent }}><AppIcon name="calendarRange" className="w-5 h-5" /></span>
           <span className="text-lg font-semibold text-white truncate">{customTitle || 'Calendar'}</span>
           {isDemo && (
-            <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/50 ml-auto">Demo</span>
+            <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/70 ml-auto">Demo</span>
           )}
         </div>
 
         {/* Refresh failed but last-good events are still shown */}
         {error && events && events.length > 0 && (
-          <div className="px-5 py-3 text-sm text-red-400 shrink-0 truncate">{error}</div>
+          <div className="px-5 py-3 text-sm shrink-0 truncate" style={{ color: tintOn(surface, '#f87171') }}>{error}</div>
         )}
 
         {/* Events */}
@@ -219,16 +222,16 @@ export default function CalendarWidget({ config, theme }: WidgetComponentProps) 
           {isUnavailable ? (
             <SourceUnavailable label="Calendar" detail={error} />
           ) : isLoading ? (
-            <div className="flex h-full items-center justify-center text-center text-sm font-medium text-white/60">
+            <div className="flex h-full items-center justify-center text-center text-sm font-medium text-white/80">
               Loading events…
             </div>
           ) : events && events.length === 0 ? (
-            <div className="flex h-full items-center justify-center text-center text-sm font-medium text-white/60">
+            <div className="flex h-full items-center justify-center text-center text-sm font-medium text-white/80">
               No events available
             </div>
           ) : Array.from(grouped.entries()).map(([dateKey, dayEvents]) => (
             <div key={dateKey} className="mb-4">
-              <div className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: theme.accent }}>
+              <div className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color: accent }}>
                 {formatDateHeader(dayEvents[0].start)}
               </div>
               {dayEvents.map((event, i) => {
@@ -242,7 +245,7 @@ export default function CalendarWidget({ config, theme }: WidgetComponentProps) 
                     className="mb-2 rounded-lg px-3 py-2.5 relative overflow-hidden"
                     style={{
                       backgroundColor: isActive ? `${theme.accent}20` : `${theme.accent}08`,
-                      opacity: isPast ? 0.5 : 1,
+                      opacity: isPast ? 0.8 : 1,
                     }}
                   >
                     {isActive && (
@@ -258,7 +261,7 @@ export default function CalendarWidget({ config, theme }: WidgetComponentProps) 
                         )}
                         <span className="text-sm font-medium text-white leading-snug">{event.title}</span>
                       </div>
-                      <div className="flex items-center gap-3 mt-1 text-xs text-white/50">
+                      <div className="flex items-center gap-3 mt-1 text-xs text-white/85">
                         {event.allDay ? <span>All day</span> : <span>{formatTime(event.start)} – {formatTime(event.end)}</span>}
                         {showLocation && event.location && <span className="truncate">{event.location}</span>}
                       </div>

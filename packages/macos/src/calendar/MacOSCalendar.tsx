@@ -184,7 +184,7 @@ export default function MacOSCalendar({ config }: WidgetComponentProps) {
       }}
     >
       {!isCompact && !calendarFooterVisible && (isDemo || error || loading) && (
-        <span className="absolute right-2 top-2 z-10 rounded-full bg-black/55 px-2 py-0.5 text-[10px] text-white">{feedStatus}</span>
+        <span className="absolute right-2 top-2 z-10 rounded-full bg-black/55 px-2 py-0.5 text-[10px] text-[#fff]">{feedStatus}</span>
       )}
       {isCompact ? (
         <div className="flex items-center justify-between px-3 pt-2.5 pb-1.5">
@@ -193,7 +193,7 @@ export default function MacOSCalendar({ config }: WidgetComponentProps) {
               className="font-bold"
               style={{
                 fontSize: 11,
-                color: 'rgba(255,255,255,0.72)',
+                color: '#FFF',
                 fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
                 letterSpacing: '0.08em',
               }}
@@ -214,7 +214,7 @@ export default function MacOSCalendar({ config }: WidgetComponentProps) {
           <div
             className="shrink-0 rounded-full px-3 py-1"
             style={{
-              background: 'rgba(255,255,255,0.18)',
+              background: 'rgba(0,0,0,0.2)',
               boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.2)',
             }}
           >
@@ -222,7 +222,7 @@ export default function MacOSCalendar({ config }: WidgetComponentProps) {
               style={{
                 fontSize: 9,
                 fontWeight: 700,
-                color: 'rgba(255,255,255,0.85)',
+                color: '#FFF',
                 fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
                 letterSpacing: '0.08em',
                 textTransform: 'uppercase',
@@ -308,7 +308,7 @@ export default function MacOSCalendar({ config }: WidgetComponentProps) {
               className="text-center font-bold"
               style={{
                 fontSize: dayHeaderSize,
-                color: 'rgba(255,255,255,0.6)',
+                color: 'rgba(255,255,255,0.95)',
                 fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
               }}
             >
@@ -344,11 +344,11 @@ export default function MacOSCalendar({ config }: WidgetComponentProps) {
                       height: dayChipSize,
                       borderRadius: 6,
                       backgroundColor: day.isToday
-                        ? 'rgba(255,255,255,0.25)'
+                        ? 'rgba(255,255,255,0.15)'
                         : 'transparent',
                       color: day.isToday
                         ? '#FFF'
-                        : 'rgba(255,255,255,0.55)',
+                        : 'rgba(255,255,255,0.85)',
                       fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
                       fontSize: dayNumberSize,
                       fontWeight: day.isToday ? 800 : 700,
@@ -385,7 +385,7 @@ export default function MacOSCalendar({ config }: WidgetComponentProps) {
             className="pt-1 text-center"
             style={{
               fontSize: 10,
-              color: 'rgba(255,255,255,0.45)',
+              color: 'rgba(255,255,255,0.8)',
               fontFamily: '"Helvetica Neue", Helvetica, Arial, sans-serif',
             }}
           >

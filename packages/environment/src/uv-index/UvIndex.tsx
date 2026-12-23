@@ -1,9 +1,9 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
-import { WidgetComponentProps, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
+import { WidgetComponentProps, useWidgetPreview, readableText } from '@firstform/campus-hub-widget-sdk';
 import { buildCacheKey, buildProxyUrl, fetchJsonWithCache, fetchTextWithCache, getCorsProxyUrl } from '@firstform/campus-hub-widget-sdk';
 import { useAdaptiveFitScale, ThemedContainer } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 import { withFetchTimeout } from '../fetch-timeout';
 import { DEFAULT_CITY, DEFAULT_LATITUDE, DEFAULT_LONGITUDE, DEFAULT_REFRESH_MINUTES } from './meta';
 
@@ -296,6 +296,8 @@ const UV_SCALE_STOPS = [
 
 export default function UvIndex({ config, theme }: WidgetComponentProps) {
   const cfg = config as UvIndexConfig | undefined;
+  const surface = layerOn(theme, theme.primary, '20');
+  const accent = tintOn(surface, theme.accent);
   const dataSource = cfg?.dataSource ?? 'openuv';
   const openUvApiKey = cfg?.openUvApiKey?.trim();
   const hasLegacyCoordinates = cfg?.locationMode == null && (
@@ -528,7 +530,7 @@ export default function UvIndex({ config, theme }: WidgetComponentProps) {
         {error ? (
           <SourceUnavailable label="UV index" detail={error} />
         ) : (
-          <div className="text-sm text-white/50">Loading UV index…</div>
+          <div className="text-sm text-white/70">Loading UV index…</div>
         )}
       </ThemedContainer>
     );
@@ -557,13 +559,13 @@ export default function UvIndex({ config, theme }: WidgetComponentProps) {
         {/* Header */}
         <div className={`mb-3 w-full min-w-0 ${!isLandscape ? 'text-center' : ''}`}>
           <div className={`flex items-center gap-2 text-sm font-medium ${!isLandscape ? 'justify-center' : ''}`}>
-            <span className="opacity-70" style={{ color: theme.accent }}>UV Index</span>
+            <span style={{ color: accent }}>UV Index</span>
             {isDemo && (
-              <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/50">Demo</span>
+              <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/70">Demo</span>
             )}
           </div>
           {data.location && (
-            <div className="mt-1 w-full min-w-0 max-w-full truncate text-sm text-white/45">
+            <div className="mt-1 w-full min-w-0 max-w-full truncate text-sm text-white/70">
               {data.location}
             </div>
           )}
@@ -575,13 +577,13 @@ export default function UvIndex({ config, theme }: WidgetComponentProps) {
             className="w-20 h-20 rounded-2xl flex items-center justify-center flex-shrink-0"
             style={{ backgroundColor: data.color }}
           >
-            <span className="text-3xl font-bold" style={{ color: data.textColor }}>
+            <span className="text-3xl font-bold" style={{ color: readableText(data.color, data.textColor) }}>
               {data.value}
             </span>
           </div>
           <div>
             <div className="text-2xl font-bold text-white leading-tight">{data.label}</div>
-            <div className="text-sm text-white/50 mt-0.5">
+            <div className="text-sm text-white/70 mt-0.5">
               {data.advice}
             </div>
           </div>
@@ -602,20 +604,20 @@ export default function UvIndex({ config, theme }: WidgetComponentProps) {
               width: 0,
             }}
           >
-            <div className="w-3 h-3 bg-white rounded-full border-2 border-gray-800 mx-auto" />
+            <div className="w-3 h-3 bg-[#fff] rounded-full border-2 border-gray-800 mx-auto" />
           </div>
         </div>
 
         {/* Max UV info */}
         {data.maxUv != null && (
-          <div className="flex items-center gap-4 text-sm text-white/60 mb-2">
+          <div className="flex items-center gap-4 text-sm text-white/80 mb-2">
             <div className="flex items-center gap-1">
-              <span className="font-medium text-white/40">Peak UV</span>
+              <span className="font-medium text-white/70">Peak UV</span>
               <span>{data.maxUv}</span>
             </div>
             {data.maxUvTime && (
               <div className="flex items-center gap-1">
-                <span className="font-medium text-white/40">at</span>
+                <span className="font-medium text-white/70">at</span>
                 <span>{data.maxUvTime}</span>
               </div>
             )}
@@ -624,15 +626,15 @@ export default function UvIndex({ config, theme }: WidgetComponentProps) {
 
         {/* Error */}
         {error && (
-          <div className="mt-2 w-full min-w-0 truncate text-sm text-red-400">{error}</div>
+          <div className="mt-2 w-full min-w-0 truncate text-sm" style={{ color: tintOn(surface, '#f87171') }}>{error}</div>
         )}
         {warning && !error && (
-          <div className="mt-2 w-full min-w-0 truncate text-sm text-amber-300">{warning}</div>
+          <div className="mt-2 w-full min-w-0 truncate text-sm" style={{ color: tintOn(surface, '#fcd34d') }}>{warning}</div>
         )}
 
         {/* Last updated */}
         {lastUpdated && (
-          <div className="mt-auto text-sm text-white/40">
+          <div className="mt-auto text-sm text-white/70">
             Observed {lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
           </div>
         )}

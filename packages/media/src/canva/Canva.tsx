@@ -2,7 +2,7 @@
 import { DemoBadge } from '@firstform/campus-hub-widgets-shared';
 import { useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
 import { useEffect, useState } from 'react';
-import { WidgetComponentProps, useFitScale } from '@firstform/campus-hub-widget-sdk';
+import { DARK_SURFACE, WidgetComponentProps, useFitScale } from '@firstform/campus-hub-widget-sdk';
 import { AppIcon } from '@firstform/campus-hub-widget-sdk';
 
 interface CanvaConfig {
@@ -28,7 +28,7 @@ function CanvaDemo() {
       >
       <div
         className="grid h-full overflow-hidden rounded-[30px] border border-white/10 bg-[#201352] text-white shadow-2xl"
-        style={{ gridTemplateColumns: '72px 1fr' }}
+        style={{ ...DARK_SURFACE, gridTemplateColumns: '72px 1fr' }}
       >
         <div className="flex flex-col items-center gap-3 border-r border-white/10 bg-black/15 px-3 py-4">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10">
@@ -60,7 +60,7 @@ function CanvaDemo() {
             style={{ background: 'linear-gradient(160deg, #7c3aed 0%, #06b6d4 100%)' }}
           >
             <div>
-              <div className="inline-flex rounded-full bg-white/18 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/80">
+              <div className="inline-flex rounded-full bg-black/20 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/90">
                 Open House
               </div>
               <div className="mt-4 text-3xl font-semibold leading-tight">
@@ -69,10 +69,10 @@ function CanvaDemo() {
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-sm text-white/85">
-              <div className="rounded-2xl bg-white/14 p-3 backdrop-blur-sm">
+              <div className="rounded-2xl bg-black/35 p-3 backdrop-blur-sm">
                 Social kit
               </div>
-              <div className="rounded-2xl bg-black/20 p-3 backdrop-blur-sm">
+              <div className="rounded-2xl bg-black/35 p-3 backdrop-blur-sm">
                 Poster layout
               </div>
             </div>
@@ -163,7 +163,7 @@ export default function CanvaWidget({ config, theme }: WidgetComponentProps) {
       >
         <AppIcon name="palette" className="w-9 h-9 mb-3 text-white/70" />
         <span className="text-white/70 text-sm">No Canva design configured</span>
-        <span className="text-white/50 text-xs mt-1">Paste your Canva smart embed link in settings</span>
+        <span className="text-white/70 text-xs mt-1">Paste your Canva smart embed link in settings</span>
       </div>
     );
   }

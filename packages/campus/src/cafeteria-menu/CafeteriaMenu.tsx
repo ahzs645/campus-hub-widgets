@@ -1,10 +1,10 @@
 'use client';
-import { useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
+import { useWidgetPreview, mixColors, themeTone } from '@firstform/campus-hub-widget-sdk';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { WidgetComponentProps, CAFETERIA_DAY_NAMES, hasCafeteriaMenuContent, loadCafeteriaSource, resolveSourceAdapter, type CafeteriaMealSection, type CafeteriaMenuItem, type CafeteriaMenuStatus, type ParsedCafeteriaMenu } from '@firstform/campus-hub-widget-sdk';
 import { getCorsProxyUrl } from '@firstform/campus-hub-widget-sdk';
 import { AppIcon } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -430,6 +430,14 @@ export default function CafeteriaMenu({
     };
   }, [displaySections, servicePeriod]);
 
+  const dark = themeTone(theme) === 'dark';
+  const surface = layerOn(theme, theme.primary, '20');
+  const header = mixColors(theme.primary, surface, 0.25);
+  const accent = tintOn(surface, theme.accent);
+  const pill = isOpen
+    ? { fill: `${theme.accent}30`, text: tintOn(mixColors(theme.accent, header, 0.19), theme.accent) }
+    : { fill: 'rgba(239,68,68,0.2)', text: tintOn(mixColors('#ef4444', header, 0.2), '#f87171') };
+
   return (
     <div
       className="w-full h-full overflow-hidden flex flex-col"
@@ -443,13 +451,13 @@ export default function CafeteriaMenu({
         <AppIcon name="utensils" className="w-5 h-5 text-white/80" />
         <span className="text-base font-semibold text-white">Cafeteria</span>
         {isDemo && (
-          <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/50">Demo</span>
+          <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/80">Demo</span>
         )}
         <span
           className="ml-auto text-sm font-medium px-2 py-0.5 rounded-full"
           style={{
-            backgroundColor: isOpen ? `${theme.accent}30` : 'rgba(239,68,68,0.2)',
-            color: isOpen ? theme.accent : 'rgb(248,113,113)',
+            backgroundColor: pill.fill,
+            color: pill.text,
           }}
         >
           {MEAL_LABELS[servicePeriod]}
@@ -465,19 +473,19 @@ export default function CafeteriaMenu({
         {isUnavailable ? (
           <SourceUnavailable label="Cafeteria menu" detail={error} />
         ) : isLoading ? (
-          <div className="text-white/50 text-sm text-center mt-4">Loading menu…</div>
+          <div className="text-white/70 text-sm text-center mt-4">Loading menu…</div>
         ) : statusMessage ? (
-          <div className="rounded-md border border-amber-300/30 bg-amber-400/10 px-3 py-3 text-sm font-medium text-amber-100">
+          <div className="rounded-md border border-amber-300/30 bg-amber-400/10 px-3 py-3 text-sm font-medium" style={{ color: tintOn(mixColors('#fbbf24', surface, 0.1), dark ? '#fef3c7' : '#92400e') }}>
             {statusMessage}
           </div>
         ) : !isOpen && (
-          <div className="rounded-md border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
+          <div className="rounded-md border border-red-400/30 bg-red-500/10 px-3 py-2 text-sm" style={{ color: tintOn(mixColors('#ef4444', surface, 0.1), dark ? '#fecaca' : '#991b1b') }}>
             Cafeteria is currently closed.
           </div>
         )}
 
         {displaySections.length === 0 && !isUnavailable && !isLoading && !statusMessage && (
-          <div className="text-white/50 text-sm text-center mt-4">
+          <div className="text-white/70 text-sm text-center mt-4">
             No menu available today
           </div>
         )}
@@ -486,14 +494,14 @@ export default function CafeteriaMenu({
           <div key={`${section.title}-${si}`}>
             <div className="flex items-center gap-2 mb-2">
               {section.isSpecial && (
-                <span style={{ color: theme.accent }}>
+                <span style={{ color: accent }}>
                   <AppIcon name="sparkles" className="w-4 h-4" />
                 </span>
               )}
               <h3
                 className="text-sm font-semibold uppercase tracking-wider"
                 style={{
-                  color: section.isSpecial ? theme.accent : 'rgba(255,255,255,0.6)',
+                  color: section.isSpecial ? accent : 'color-mix(in srgb, var(--widget-ink) 80%, transparent)',
                 }}
               >
                 {section.title}
@@ -510,19 +518,19 @@ export default function CafeteriaMenu({
                     className="mt-2 w-1.5 h-1.5 rounded-full shrink-0"
                     style={{
                       backgroundColor: section.isSpecial
-                        ? theme.accent
-                        : 'rgba(255,255,255,0.3)',
+                        ? accent
+                        : 'color-mix(in srgb, var(--widget-ink) 30%, transparent)',
                     }}
                   />
                   <span className="text-sm leading-relaxed">
                     {item.name}
                     {item.description && (
-                      <span className="text-white/50 ml-1">
+                      <span className="text-white/70 ml-1">
                         — {item.description}
                       </span>
                     )}
                     {item.dietary && item.dietary.length > 0 && (
-                      <span className="ml-1.5 text-[10px] text-white/40">
+                      <span className="ml-1.5 text-[10px] text-white/70">
                         {item.dietary.join(' · ')}
                       </span>
                     )}
@@ -535,12 +543,12 @@ export default function CafeteriaMenu({
       </div>
 
       {/* Footer */}
-      <div className="shrink-0 px-4 py-2 flex items-center justify-between text-[11px] text-white/30">
+      <div className="shrink-0 px-4 py-2 flex items-center justify-between text-[11px] text-white/70">
         {isDemo && (
           <span>Demo data – set a menu URL for the live menu</span>
         )}
         {!isDemo && error && !isUnavailable && (
-          <span className="text-red-400/70 truncate max-w-[70%]">{error}</span>
+          <span className="truncate max-w-[70%]" style={{ color: tintOn(surface, '#f87171') }}>{error}</span>
         )}
         {!isDemo && !error && !statusMessage && lastUpdated && (
           <span>
@@ -551,7 +559,7 @@ export default function CafeteriaMenu({
             })}
           </span>
         )}
-        <span className="ml-auto opacity-60">
+        <span className="ml-auto">
           {new Date().toLocaleDateString([], {
             weekday: 'short',
             month: 'short',

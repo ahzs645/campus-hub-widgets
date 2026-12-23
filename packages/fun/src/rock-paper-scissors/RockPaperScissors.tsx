@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { WidgetComponentProps, DarkContainer } from '@firstform/campus-hub-widget-sdk';
 import { useFitScale } from '@firstform/campus-hub-widget-sdk';
+import { layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 interface RPSConfig {
   playInterval?: number;
@@ -40,6 +41,7 @@ const CHOICES = [
 ] as const;
 
 export default function RockPaperScissors({ config, theme }: WidgetComponentProps) {
+  const accent = tintOn(layerOn(theme, theme.primary, '18'), theme.accent);
   const cfg = config as RPSConfig | undefined;
   const playInterval = cfg?.playInterval ?? 15;
 
@@ -128,7 +130,7 @@ export default function RockPaperScissors({ config, theme }: WidgetComponentProp
         </div>
         <div
           style={{
-            color: theme.accent,
+            color: accent,
             fontFamily: 'monospace',
             fontSize: '0.7rem',
             fontWeight: 700,

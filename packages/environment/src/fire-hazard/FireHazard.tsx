@@ -1,9 +1,9 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
-import { WidgetComponentProps, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
+import { WidgetComponentProps, useWidgetPreview, readableText } from '@firstform/campus-hub-widget-sdk';
 import { buildCacheKey, buildProxyUrl, fetchTextWithCache } from '@firstform/campus-hub-widget-sdk';
 import { useAdaptiveFitScale, ThemedContainer } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 import { withFetchTimeout } from '../fetch-timeout';
 
 interface FireHazardConfig {
@@ -161,6 +161,8 @@ export default function FireHazard({
   theme,
 }: WidgetComponentProps) {
   const cfg = config as FireHazardConfig | undefined;
+  const surface = layerOn(theme, theme.primary, '20');
+  const accent = tintOn(surface, theme.accent);
   const preview = useWidgetPreview();
   const apiUrl = cfg?.apiUrl?.trim() || '';
   const fireCentre = cfg?.fireCentre ?? FIRE_CENTRES[0];
@@ -233,7 +235,7 @@ export default function FireHazard({
         {error ? (
           <SourceUnavailable label="Fire danger" detail={error} />
         ) : (
-          <div className="text-sm text-white/50">Loading fire danger…</div>
+          <div className="text-sm text-white/70">Loading fire danger…</div>
         )}
       </ThemedContainer>
     );
@@ -279,11 +281,11 @@ export default function FireHazard({
       >
         {/* Header */}
         <div className={`flex items-center gap-2 text-sm font-medium mb-1 ${!isLandscape ? 'justify-center' : ''}`}>
-          <span className="opacity-70 truncate" style={{ color: theme.accent }}>
+          <span className="truncate" style={{ color: accent }}>
             {centreShort} &mdash; Fire Danger
           </span>
           {isDemo && (
-            <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/50">Demo</span>
+            <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/70">Demo</span>
           )}
         </div>
 
@@ -291,7 +293,7 @@ export default function FireHazard({
         <div className={`flex ${isLandscape ? 'items-center gap-5' : 'flex-col items-center gap-3'} mb-4`}>
           <div
             className="w-20 h-20 rounded-2xl flex items-center justify-center flex-shrink-0"
-            style={{ backgroundColor: data.color, color: data.textColor }}
+            style={{ backgroundColor: data.color, color: readableText(data.color, data.textColor) }}
           >
             {flameIcon}
           </div>
@@ -299,7 +301,7 @@ export default function FireHazard({
             <div className="text-2xl font-bold text-white leading-tight">
               {data.label}
             </div>
-            <div className="text-sm text-white/50 mt-0.5">
+            <div className="text-sm text-white/70 mt-0.5">
               Danger Class {data.dangerClass} &bull; {data.stationCount} station
               {data.stationCount !== 1 ? 's' : ''}
             </div>
@@ -325,20 +327,20 @@ export default function FireHazard({
               width: 0,
             }}
           >
-            <div className="w-3 h-3 bg-white rounded-full border-2 border-gray-800 mx-auto" />
+            <div className="w-3 h-3 bg-[#fff] rounded-full border-2 border-gray-800 mx-auto" />
           </div>
         </div>
 
         {/* Station breakdown (top 3) */}
         {data.stations.length > 0 && (
-          <div className={`flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/60 ${!isLandscape ? 'justify-center' : ''}`}>
+          <div className={`flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/80 ${!isLandscape ? 'justify-center' : ''}`}>
             {data.stations.slice(0, 4).map((s, i) => (
               <div key={i} className="flex items-center gap-1">
                 <span
                   className="w-2 h-2 rounded-full inline-block"
                   style={{ backgroundColor: dangerLevel(s.dangerClass).color }}
                 />
-                <span className="font-medium text-white/40">{s.name}</span>
+                <span className="font-medium text-white/70">{s.name}</span>
                 <span>{s.dangerClass}</span>
               </div>
             ))}
@@ -347,12 +349,12 @@ export default function FireHazard({
 
         {/* Error */}
         {error && (
-          <div className="mt-2 text-sm text-red-400 truncate">{error}</div>
+          <div className="mt-2 text-sm truncate" style={{ color: tintOn(surface, '#f87171') }}>{error}</div>
         )}
 
         {/* Last updated */}
         {lastUpdated && !error && (
-          <div className="mt-auto text-sm text-white/40">
+          <div className="mt-auto text-sm text-white/70">
             Updated{' '}
             {lastUpdated.toLocaleTimeString([], {
               hour: '2-digit',

@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { DarkContainer, WidgetComponentProps, useAdaptiveFitScale } from '@firstform/campus-hub-widget-sdk';
+import { DarkContainer, WidgetComponentProps, useAdaptiveFitScale, mixColors } from '@firstform/campus-hub-widget-sdk';
+import { inkOn } from '@firstform/campus-hub-widgets-shared';
 
 interface FortuneCookieConfig {
   openInterval?: number;
@@ -36,36 +37,6 @@ const FORTUNES = [
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
-}
-
-function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
-  const normalized = hex.trim().replace('#', '');
-  const expanded =
-    normalized.length === 3
-      ? normalized.split('').map((char) => char + char).join('')
-      : normalized;
-
-  if (!/^[0-9a-fA-F]{6}$/.test(expanded)) return null;
-
-  const value = Number.parseInt(expanded, 16);
-  return {
-    r: (value >> 16) & 255,
-    g: (value >> 8) & 255,
-    b: value & 255,
-  };
-}
-
-function mixColors(base: string, target: string, weight: number): string {
-  const baseRgb = hexToRgb(base);
-  const targetRgb = hexToRgb(target);
-
-  if (!baseRgb || !targetRgb) return target;
-
-  const clampedWeight = clamp(weight, 0, 1);
-  const mix = (start: number, end: number) =>
-    Math.round(start + (end - start) * clampedWeight);
-
-  return `rgb(${mix(baseRgb.r, targetRgb.r)}, ${mix(baseRgb.g, targetRgb.g)}, ${mix(baseRgb.b, targetRgb.b)})`;
 }
 
 function getNextFortuneIndex(currentIndex: number): number {
@@ -141,12 +112,12 @@ export default function FortuneCookie({ config, theme }: WidgetComponentProps) {
     };
   }, [crackDurationMs, initialDelayMs, intervalMs, revealDurationMs]);
 
-  const headlineColor = mixColors(theme.background, '#FFFFFF', 0.97);
-  const bodyColor = mixColors(theme.background, '#FFFFFF', 0.86);
-  const softLine = mixColors(theme.background, '#FFFFFF', 0.16);
-  const cookieGlow = mixColors(theme.primary, '#FFFFFF', 0.18);
-  const cardBackground = mixColors(theme.background, '#FFFFFF', 0.06);
-  const cardBorder = mixColors(theme.accent, '#FFFFFF', 0.18);
+  const headlineColor = inkOn(theme.background, 0.97);
+  const bodyColor = inkOn(theme.background, 0.86);
+  const softLine = inkOn(theme.background, 0.16);
+  const cookieGlow = mixColors('#ffffff', theme.primary, 0.18);
+  const cardBackground = inkOn(theme.background, 0.06);
+  const cardBorder = mixColors('#ffffff', theme.accent, 0.18);
   const cookieImageUrl = phase === 'opened' ? OPEN_COOKIE_URL : CLOSED_COOKIE_URL;
   const fortune = FORTUNES[fortuneIndex];
 
@@ -238,7 +209,7 @@ export default function FortuneCookie({ config, theme }: WidgetComponentProps) {
               borderRadius: 22,
               backgroundColor: cardBackground,
               border: `1px solid ${cardBorder}`,
-              boxShadow: `inset 0 1px 0 ${mixColors(theme.background, '#FFFFFF', 0.08)}`,
+              boxShadow: `inset 0 1px 0 ${inkOn(theme.background, 0.08)}`,
               animation: phase === 'opened' ? 'fortunePaperLift 320ms ease-out' : 'none',
             }}
           >

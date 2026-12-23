@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { WidgetComponentProps, DarkContainer, useFitScale } from '@firstform/campus-hub-widget-sdk';
+import { WidgetComponentProps, DarkContainer, useFitScale, mixColors } from '@firstform/campus-hub-widget-sdk';
+import { inkOn, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -78,36 +79,6 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
-
-function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
-  const normalized = hex.trim().replace('#', '');
-  const expanded =
-    normalized.length === 3
-      ? normalized.split('').map((char) => char + char).join('')
-      : normalized;
-
-  if (!/^[0-9a-fA-F]{6}$/.test(expanded)) return null;
-
-  const value = Number.parseInt(expanded, 16);
-  return {
-    r: (value >> 16) & 255,
-    g: (value >> 8) & 255,
-    b: value & 255,
-  };
-}
-
-function mixColors(base: string, target: string, weight: number): string {
-  const baseRgb = hexToRgb(base);
-  const targetRgb = hexToRgb(target);
-
-  if (!baseRgb || !targetRgb) return target;
-
-  const clampedWeight = Math.max(0, Math.min(1, weight));
-  const mix = (start: number, end: number) =>
-    Math.round(start + (end - start) * clampedWeight);
-
-  return `rgb(${mix(baseRgb.r, targetRgb.r)}, ${mix(baseRgb.g, targetRgb.g)}, ${mix(baseRgb.b, targetRgb.b)})`;
-}
 
 function shuffleArray<T>(arr: T[]): T[] {
   const shuffled = [...arr];
@@ -192,16 +163,16 @@ export default function TriviaGame({ config, theme }: WidgetComponentProps) {
   }, [rotationInterval, advance]);
 
   const { containerRef, scale } = useFitScale(340, 310);
-  const accentColor = theme.accent;
-  const headlineColor = mixColors(theme.background, '#ffffff', 0.97);
-  const bodyColor = mixColors(theme.background, '#ffffff', 0.84);
-  const mutedColor = mixColors(theme.background, '#ffffff', 0.44);
-  const subtleColor = mixColors(theme.background, '#ffffff', 0.22);
-  const surfaceColor = mixColors(theme.background, '#ffffff', 0.07);
-  const surfaceBorder = mixColors(theme.background, '#ffffff', 0.14);
-  const badgeColor = mixColors(theme.background, '#ffffff', 0.18);
-  const revealedSurface = mixColors(theme.background, theme.accent, 0.18);
-  const revealedText = mixColors(theme.background, '#ffffff', 0.92);
+  const accentColor = tintOn(layerOn(theme, theme.primary, '18'), theme.accent);
+  const headlineColor = inkOn(theme.background, 0.97);
+  const bodyColor = inkOn(theme.background, 0.84);
+  const mutedColor = inkOn(theme.background, 0.72);
+  const subtleColor = inkOn(theme.background, 0.22);
+  const surfaceColor = inkOn(theme.background, 0.07);
+  const surfaceBorder = inkOn(theme.background, 0.14);
+  const badgeColor = inkOn(theme.background, 0.18);
+  const revealedSurface = mixColors(theme.accent, theme.background, 0.18);
+  const revealedText = inkOn(theme.background, 0.92);
   const outerPadX = 8;
   const outerPadTop = 8;
   const outerPadBottom = 18;
@@ -335,7 +306,7 @@ export default function TriviaGame({ config, theme }: WidgetComponentProps) {
                   >
                     <span
                       style={{
-                        color: showCorrect ? theme.background : mutedColor,
+                        color: showCorrect ? theme.background : bodyColor,
                         fontFamily: 'monospace',
                         fontSize: '0.65rem',
                         fontWeight: 700,

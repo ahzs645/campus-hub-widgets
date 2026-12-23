@@ -1,9 +1,9 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
-import { WidgetComponentProps, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
+import { WidgetComponentProps, useWidgetPreview, mixColors } from '@firstform/campus-hub-widget-sdk';
 import { buildCacheKey, buildProxyUrl, fetchTextWithCache } from '@firstform/campus-hub-widget-sdk';
 import { ThemedContainer } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, inkOn, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 import { withFetchTimeout } from '../fetch-timeout';
 
 interface StationPrice {
@@ -18,36 +18,6 @@ interface GasPricesConfig {
   useCorsProxy?: boolean;
   maxStations?: number;
   galleryDemo?: boolean;
-}
-
-function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
-  const normalized = hex.trim().replace('#', '');
-  const expanded =
-    normalized.length === 3
-      ? normalized.split('').map((char) => char + char).join('')
-      : normalized;
-
-  if (!/^[0-9a-fA-F]{6}$/.test(expanded)) return null;
-
-  const value = Number.parseInt(expanded, 16);
-  return {
-    r: (value >> 16) & 255,
-    g: (value >> 8) & 255,
-    b: value & 255,
-  };
-}
-
-function mixColors(base: string, target: string, weight: number): string {
-  const baseRgb = hexToRgb(base);
-  const targetRgb = hexToRgb(target);
-
-  if (!baseRgb || !targetRgb) return target;
-
-  const clampedWeight = Math.max(0, Math.min(1, weight));
-  const mix = (start: number, end: number) =>
-    Math.round(start + (end - start) * clampedWeight);
-
-  return `rgb(${mix(baseRgb.r, targetRgb.r)}, ${mix(baseRgb.g, targetRgb.g)}, ${mix(baseRgb.b, targetRgb.b)})`;
 }
 
 const DEMO_STATIONS: StationPrice[] = [
@@ -174,15 +144,15 @@ export default function GasPrices({ config: cfg, theme }: WidgetComponentProps) 
     : 0;
 
   const panelBg = theme.background;
-  const headlineColor = mixColors(theme.background, '#ffffff', 0.96);
-  const secondaryText = mixColors(theme.background, '#ffffff', 0.68);
-  const tertiaryText = mixColors(theme.background, '#ffffff', 0.42);
-  const bannerBg = mixColors(theme.background, theme.accent, 0.16);
-  const bannerBorder = mixColors(theme.background, theme.accent, 0.28);
-  const rowBg = mixColors(theme.background, '#ffffff', 0.05);
-  const rowHoverBg = mixColors(theme.background, '#ffffff', 0.1);
-  const lowPriceColor = theme.accent;
-  const highPriceColor = mixColors(theme.accent, '#ffffff', 0.42);
+  const headlineColor = inkOn(theme.background, 0.96);
+  const secondaryText = inkOn(theme.background, 0.76);
+  const tertiaryText = inkOn(theme.background, 0.7);
+  const bannerBg = mixColors(theme.accent, theme.background, 0.16);
+  const bannerBorder = mixColors(theme.accent, theme.background, 0.28);
+  const rowBg = inkOn(theme.background, 0.05);
+  const rowHoverBg = inkOn(theme.background, 0.1);
+  const lowPriceColor = tintOn(rowBg, theme.accent);
+  const highPriceColor = tintOn(rowBg, mixColors('#ffffff', theme.accent, 0.42));
   const neutralPriceColor = headlineColor;
 
   return (
@@ -226,7 +196,7 @@ export default function GasPrices({ config: cfg, theme }: WidgetComponentProps) 
 
       {/* Refresh failed (or served from cache) but last-good prices are still shown */}
       {stations.length > 0 && error && (
-        <div className="text-xs truncate" style={{ color: theme.accent }}>{error}</div>
+        <div className="text-xs truncate" style={{ color: tintOn(layerOn(theme, theme.primary, '18'), theme.accent) }}>{error}</div>
       )}
       {stations.length > 0 && !error && warning && (
         <div className="text-xs truncate" style={{ color: tertiaryText }}>{warning}</div>

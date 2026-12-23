@@ -1,8 +1,8 @@
 'use client';
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
+import { WidgetComponentProps, mixColors, readableText } from '@firstform/campus-hub-widget-sdk';
 import { useEventsState, useTransitionSettled, type CalendarEvent } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 import {
   ThemedCard,
   Badge,
@@ -150,6 +150,8 @@ export default function EventsList({ config, theme }: WidgetComponentProps) {
 
   /* ---------- shared renderers ---------- */
 
+  const badge = mixColors(theme.accent, layerOn(theme, theme.primary, '50'), 0.125);
+
   const renderEventCard = (event: Event, index: number, grow = false) => (
     <ThemedCard
       key={event.id ?? index}
@@ -160,15 +162,15 @@ export default function EventsList({ config, theme }: WidgetComponentProps) {
       <div className={`font-semibold text-white leading-snug line-clamp-2 ${grow ? 'text-2xl' : 'text-xl'}`}>
         {event.title}
       </div>
-      <div className={`opacity-90 flex items-center gap-3 mt-2 flex-shrink-0 min-w-0 ${grow ? 'text-lg' : 'text-base'}`}>
+      <div className={`flex items-center gap-3 mt-2 flex-shrink-0 min-w-0 ${grow ? 'text-lg' : 'text-base'}`}>
         {event.date && (
-          <Badge theme={theme} className={grow ? 'text-lg' : 'text-base'}>
+          <Badge theme={theme} className={grow ? 'text-lg' : 'text-base'} style={{ color: tintOn(badge, theme.accent) }}>
             {event.date}
           </Badge>
         )}
         {event.time && <span className="text-white/70">{event.time}</span>}
         {event.location && (
-          <span className="text-white/50 flex items-center gap-1.5 min-w-0 flex-1">
+          <span className="text-white/70 flex items-center gap-1.5 min-w-0 flex-1">
             <svg className={`${grow ? 'w-6 h-6' : 'w-5 h-5'} flex-shrink-0`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -196,7 +198,7 @@ export default function EventsList({ config, theme }: WidgetComponentProps) {
     ) : null;
 
   const renderEmptyState = () => (
-    <div className="flex flex-1 items-center justify-center text-center text-lg font-medium text-white/60">
+    <div className="flex flex-1 items-center justify-center text-center text-lg font-medium text-white/80">
       No events available
     </div>
   );
@@ -214,6 +216,7 @@ export default function EventsList({ config, theme }: WidgetComponentProps) {
         theme={theme}
         title={title}
         className="mb-5"
+        style={{ color: tintOn(theme.background, theme.accent) }}
         icon={
           <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path
@@ -229,19 +232,19 @@ export default function EventsList({ config, theme }: WidgetComponentProps) {
             <span className="flex items-center gap-2 whitespace-nowrap">
               {isDemo && (
                 <span
-                  className="px-2.5 py-0.5 rounded-full text-xs font-semibold text-white/70"
-                  style={{ backgroundColor: `${theme.primary}99` }}
+                  className="px-2.5 py-0.5 rounded-full text-xs font-semibold"
+                  style={{ backgroundColor: `${theme.primary}99`, color: readableText(layerOn(theme, theme.primary, '99'), '#ffffff', 4.5) }}
                 >
                   Demo
                 </span>
               )}
               {refreshFailed && (
-                <span className="text-xs font-normal text-white/50" title={error ?? undefined}>
+                <span className="text-xs font-normal text-white/70" title={error ?? undefined}>
                   Refresh failed
                 </span>
               )}
               {displayMode !== 'scroll' && totalEvents > 1 && (
-                <span className="text-sm font-normal opacity-60">
+                <span className="text-sm font-normal">
                   {displayMode === 'ticker'
                     ? `${currentIndex + 1} / ${totalEvents}`
                     : `Page ${currentPage + 1} / ${totalPages}`}
@@ -255,7 +258,7 @@ export default function EventsList({ config, theme }: WidgetComponentProps) {
       {isUnavailable && <SourceUnavailable label="Events" detail={error} />}
 
       {!isUnavailable && loading && totalEvents === 0 && (
-        <div className="flex flex-1 items-center justify-center text-center text-lg font-medium text-white/50">
+        <div className="flex flex-1 items-center justify-center text-center text-lg font-medium text-white/70">
           Loading events…
         </div>
       )}

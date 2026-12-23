@@ -4,7 +4,7 @@ import { WidgetComponentProps, useWidgetPreview } from '@firstform/campus-hub-wi
 import { buildCacheKey, buildProxyUrl, fetchTextWithCache } from '@firstform/campus-hub-widget-sdk';
 import { useFitScale } from '@firstform/campus-hub-widget-sdk';
 import { AppIcon, FadeOverlay } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 interface FeedItem {
   title: string;
@@ -167,6 +167,7 @@ export default function RSSReader({ config, theme }: WidgetComponentProps) {
     };
   }, [items, showDescription, showDate, feedTitle, containerWidth, containerHeight, error]);
 
+  const accentText = tintOn(layerOn(theme, theme.primary, '18'), theme.accent);
   const resolvedWidth = containerWidth || 400;
   const resolvedHeight = containerHeight || 400;
   const padX = clamp(resolvedWidth * 0.045, 12, 22);
@@ -216,20 +217,20 @@ export default function RSSReader({ config, theme }: WidgetComponentProps) {
             <div className="min-w-0 flex-1">
               <div
                 className="font-medium leading-snug"
-                style={{ fontSize: headlineSize, color: 'white' }}
+                style={{ fontSize: headlineSize, color: 'var(--widget-ink)' }}
               >
                 {item.title}
               </div>
               {showDescription && item.description && (
                 <div
-                  className="mt-1 line-clamp-2 leading-relaxed"
-                  style={{ fontSize: descriptionSize, color: 'rgba(255,255,255,0.58)' }}
+                  className="mt-1 line-clamp-2 leading-relaxed text-white/70"
+                  style={{ fontSize: descriptionSize }}
                 >
                   {item.description}
                 </div>
               )}
               {showDate && item.pubDate && (
-                <div className="mt-1" style={{ fontSize: metaSize, color: `${theme.accent}90` }}>
+                <div className="mt-1" style={{ fontSize: metaSize, color: accentText }}>
                   {timeAgo(item.pubDate)}
                 </div>
               )}
@@ -269,13 +270,8 @@ export default function RSSReader({ config, theme }: WidgetComponentProps) {
           <span className="font-semibold text-white truncate" style={{ fontSize: titleSize }}>{feedTitle}</span>
           {isDemo && (
             <span
-              className="rounded-full ml-auto"
-              style={{
-                padding: '2px 8px',
-                fontSize: badgeSize,
-                backgroundColor: 'rgba(255,255,255,0.1)',
-                color: 'rgba(255,255,255,0.5)',
-              }}
+              className="rounded-full ml-auto bg-white/10 text-white/75"
+              style={{ padding: '2px 8px', fontSize: badgeSize }}
             >
               Demo
             </span>
@@ -284,7 +280,7 @@ export default function RSSReader({ config, theme }: WidgetComponentProps) {
 
         {/* Refresh failed but last-good items are still shown */}
         {error && !isUnavailable && (
-          <div className="shrink-0 truncate" style={{ padding: `${itemPadY}px ${padX}px`, fontSize: descriptionSize, color: theme.accent }}>
+          <div className="shrink-0 truncate" style={{ padding: `${itemPadY}px ${padX}px`, fontSize: descriptionSize, color: accentText }}>
             {error}
           </div>
         )}
@@ -295,8 +291,8 @@ export default function RSSReader({ config, theme }: WidgetComponentProps) {
             <SourceUnavailable label="Feed" detail={error} />
           ) : isLoading ? (
             <div
-              className="flex h-full items-center justify-center"
-              style={{ fontSize: descriptionSize, color: 'rgba(255,255,255,0.5)' }}
+              className="flex h-full items-center justify-center text-white/70"
+              style={{ fontSize: descriptionSize }}
             >
               Loading feed…
             </div>

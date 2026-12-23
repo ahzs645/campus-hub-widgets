@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { DarkContainer, buildCacheKey, fetchJsonWithCache, type WidgetComponentProps, useFitScale, useLoopingAutoScroll, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { DarkContainer, buildCacheKey, fetchJsonWithCache, mixColors, type WidgetComponentProps, useFitScale, useLoopingAutoScroll, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
+import { SourceUnavailable, inkOn, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 import { DEFAULT_SYMBOLS } from './meta';
 import { Sparkline } from '@ahzs645/graph-kit/react/Sparkline';
 
@@ -50,35 +50,6 @@ const buildDemoChart = (): ChartPoint[] => {
     close,
   }));
 };
-
-function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
-  const normalized = hex.trim().replace('#', '');
-  const expanded =
-    normalized.length === 3
-      ? normalized.split('').map((char) => char + char).join('')
-      : normalized;
-
-  if (!/^[0-9a-fA-F]{6}$/.test(expanded)) return null;
-
-  const value = Number.parseInt(expanded, 16);
-  return {
-    r: (value >> 16) & 255,
-    g: (value >> 8) & 255,
-    b: value & 255,
-  };
-}
-
-function mixColors(base: string, target: string, weight: number): string {
-  const baseRgb = hexToRgb(base);
-  const targetRgb = hexToRgb(target);
-  if (!baseRgb || !targetRgb) return target;
-
-  const clamp = Math.max(0, Math.min(1, weight));
-  const mix = (start: number, end: number) =>
-    Math.round(start + (end - start) * clamp);
-
-  return `rgb(${mix(baseRgb.r, targetRgb.r)}, ${mix(baseRgb.g, targetRgb.g)}, ${mix(baseRgb.b, targetRgb.b)})`;
-}
 
 function formatPrice(value: number): string {
   if (value >= 1000) return `$${value.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
@@ -236,14 +207,16 @@ export default function StockQuotes({ config, theme }: WidgetComponentProps) {
   ]);
 
   const positive = leadQuote.changePercent >= 0;
-  const headlineColor = mixColors(theme.background, '#ffffff', 0.96);
-  const mutedColor = mixColors(theme.background, '#ffffff', 0.64);
-  const subtleColor = mixColors(theme.background, '#ffffff', 0.42);
+  // Text sits on the page and on cards of up to this much primary; it must read on both.
+  const surface = layerOn(theme, theme.primary, '40');
+  const headlineColor = inkOn(theme.background, 0.96);
+  const mutedColor = inkOn(theme.background, 0.72);
+  const accentColor = tintOn(surface, theme.accent);
   const surfaceColor = `${theme.primary}2a`;
   const listSurface = `${theme.primary}22`;
-  const negativeColor = mixColors(theme.background, '#ff5a5a', 0.88);
-  const trendColor = positive ? theme.accent : negativeColor;
-  const trendFill = positive ? `${theme.accent}26` : `${negativeColor}26`;
+  const negativeColor = tintOn(surface, mixColors('#ff5a5a', theme.background, 0.88));
+  const trendColor = positive ? accentColor : negativeColor;
+  const trendFill = `${trendColor}26`;
 
   return (
     <DarkContainer ref={containerRef} bg={theme.background}>
@@ -276,7 +249,7 @@ export default function StockQuotes({ config, theme }: WidgetComponentProps) {
             <div
               style={{
                 border: `1px solid ${theme.accent}33`,
-                color: theme.accent,
+                color: accentColor,
                 background: `${theme.accent}10`,
                 borderRadius: 999,
                 padding: '4px 10px',
@@ -293,7 +266,7 @@ export default function StockQuotes({ config, theme }: WidgetComponentProps) {
               <SourceUnavailable label="Stock quotes" detail={error} />
             </div>
           ) : isLoading ? (
-            <div className="flex min-h-0 flex-1 items-center justify-center" style={{ fontSize: 12, color: subtleColor }}>
+            <div className="flex min-h-0 flex-1 items-center justify-center" style={{ fontSize: 12, color: mutedColor }}>
               Loading quotes…
             </div>
           ) : (
@@ -312,7 +285,7 @@ export default function StockQuotes({ config, theme }: WidgetComponentProps) {
                     {leadQuote.symbol}
                   </div>
                   {showNames && (
-                    <div style={{ fontSize: 12, color: subtleColor, marginTop: 2 }}>
+                    <div style={{ fontSize: 12, color: mutedColor, marginTop: 2 }}>
                       {leadQuote.name}
                     </div>
                   )}
@@ -342,7 +315,7 @@ export default function StockQuotes({ config, theme }: WidgetComponentProps) {
                 ) : (
                   <div
                     className="flex h-full items-center justify-center rounded-[16px]"
-                    style={{ background: `${theme.primary}24`, color: subtleColor, fontSize: 12 }}
+                    style={{ background: `${theme.primary}24`, color: mutedColor, fontSize: 12 }}
                   >
                     Chart hidden
                   </div>
@@ -375,14 +348,14 @@ export default function StockQuotes({ config, theme }: WidgetComponentProps) {
                         style={{
                           fontSize: 11,
                           fontWeight: 700,
-                          color: rowPositive ? theme.accent : negativeColor,
+                          color: rowPositive ? accentColor : negativeColor,
                         }}
                       >
                         {formatSignedPercent(quote.changePercent)}
                       </div>
                     </div>
                     {showNames && (
-                      <div style={{ fontSize: 10, color: subtleColor, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <div style={{ fontSize: 10, color: mutedColor, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {quote.name}
                       </div>
                     )}
@@ -397,7 +370,7 @@ export default function StockQuotes({ config, theme }: WidgetComponentProps) {
 
           )}
 
-          <div className="mt-3 flex shrink-0 items-center justify-between gap-2" style={{ fontSize: 11, color: subtleColor }}>
+          <div className="mt-3 flex shrink-0 items-center justify-between gap-2" style={{ fontSize: 11, color: mutedColor }}>
             <span className="min-w-0 truncate">{isDemo ? 'Sample prices' : loading ? 'Refreshing quotes...' : error ? `Refresh failed • ${error}` : 'Live price snapshot'}</span>
             <span className="shrink-0">Updates every {refreshInterval}m</span>
           </div>

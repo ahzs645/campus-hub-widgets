@@ -31,12 +31,12 @@ export default function SourceUnavailable({
       data-layout-diagnostic-ignore="true"
       className={`flex h-full w-full min-h-0 flex-col items-center justify-center gap-1.5 px-4 py-3 text-center ${className}`}
     >
-      <AppIcon name="cloudOff" className={`${compact ? 'h-6 w-6' : 'h-9 w-9'} text-red-400/80`} />
+      <AppIcon name="cloudOff" className={`${compact ? 'h-6 w-6' : 'h-9 w-9'} text-white/85`} />
       <div className={`${compact ? 'text-xs' : 'text-sm'} font-semibold text-white/85`}>
         {label} unavailable
       </div>
       {detail && (
-        <div className={`${compact ? 'text-[11px]' : 'text-xs'} max-w-full break-words text-white/50 line-clamp-2`}>
+        <div className={`${compact ? 'text-[11px]' : 'text-xs'} max-w-full break-words text-white/70 line-clamp-2`}>
           {detail}
         </div>
       )}

@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { WidgetComponentProps, DarkContainer } from '@firstform/campus-hub-widget-sdk';
 import { useFitScale } from '@firstform/campus-hub-widget-sdk';
+import { inkOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 interface FlashcardConfig {
   language?: 'spanish' | 'french' | 'german' | 'japanese';
@@ -153,36 +154,6 @@ const LANGUAGE_LABELS: Record<string, string> = {
   japanese: 'Japanese',
 };
 
-function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
-  const normalized = hex.trim().replace('#', '');
-  const expanded =
-    normalized.length === 3
-      ? normalized.split('').map((char) => char + char).join('')
-      : normalized;
-
-  if (!/^[0-9a-fA-F]{6}$/.test(expanded)) return null;
-
-  const value = Number.parseInt(expanded, 16);
-  return {
-    r: (value >> 16) & 255,
-    g: (value >> 8) & 255,
-    b: value & 255,
-  };
-}
-
-function mixColors(base: string, target: string, weight: number): string {
-  const baseRgb = hexToRgb(base);
-  const targetRgb = hexToRgb(target);
-
-  if (!baseRgb || !targetRgb) return target;
-
-  const clampedWeight = Math.max(0, Math.min(1, weight));
-  const mix = (start: number, end: number) =>
-    Math.round(start + (end - start) * clampedWeight);
-
-  return `rgb(${mix(baseRgb.r, targetRgb.r)}, ${mix(baseRgb.g, targetRgb.g)}, ${mix(baseRgb.b, targetRgb.b)})`;
-}
-
 function getDayOfYear(): number {
   const now = new Date();
   const start = new Date(now.getFullYear(), 0, 0);
@@ -210,11 +181,12 @@ export default function Flashcard({ config, theme }: WidgetComponentProps) {
   const currentWord = words[cardIndex % words.length];
 
   const { containerRef, scale } = useFitScale(200, 200);
-  const headlineColor = mixColors(theme.background, '#ffffff', 0.97);
-  const bodyColor = mixColors(theme.background, '#ffffff', 0.86);
-  const mutedColor = mixColors(theme.background, '#ffffff', 0.42);
-  const surfaceColor = mixColors(theme.background, '#ffffff', 0.08);
-  const surfaceBorder = mixColors(theme.background, '#ffffff', 0.14);
+  const headlineColor = inkOn(theme.background, 0.97);
+  const bodyColor = inkOn(theme.background, 0.86);
+  const mutedColor = inkOn(theme.background, 0.72);
+  const surfaceColor = inkOn(theme.background, 0.08);
+  const accent = tintOn(surfaceColor, theme.accent);
+  const surfaceBorder = inkOn(theme.background, 0.14);
 
   useEffect(() => {
     if (mode === 'daily') {
@@ -272,7 +244,7 @@ export default function Flashcard({ config, theme }: WidgetComponentProps) {
         <div
           className="absolute top-2 left-0 right-0 text-center"
           style={{
-            color: theme.accent,
+            color: accent,
             fontFamily: 'monospace',
             fontSize: '0.6rem',
             fontWeight: 700,
@@ -338,7 +310,7 @@ export default function Flashcard({ config, theme }: WidgetComponentProps) {
             >
               <span
                 className="text-lg font-bold text-center leading-tight"
-                style={{ color: theme.accent }}
+                style={{ color: accent }}
               >
                 {currentWord.english}
               </span>

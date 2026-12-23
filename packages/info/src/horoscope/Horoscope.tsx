@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { type WidgetComponentProps, useFitScale } from '@firstform/campus-hub-widget-sdk';
+import { mixColors, type WidgetComponentProps, useFitScale } from '@firstform/campus-hub-widget-sdk';
+import { inkOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 type ZodiacSign =
   | 'Aries'
@@ -210,35 +211,6 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
-  const normalized = hex.trim().replace('#', '');
-  const expanded =
-    normalized.length === 3
-      ? normalized.split('').map((char) => char + char).join('')
-      : normalized;
-
-  if (!/^[0-9a-fA-F]{6}$/.test(expanded)) return null;
-
-  const value = Number.parseInt(expanded, 16);
-  return {
-    r: (value >> 16) & 255,
-    g: (value >> 8) & 255,
-    b: value & 255,
-  };
-}
-
-function mixColors(base: string, target: string, weight: number): string {
-  const baseRgb = hexToRgb(base);
-  const targetRgb = hexToRgb(target);
-  if (!baseRgb || !targetRgb) return target;
-
-  const clampedWeight = Math.max(0, Math.min(1, weight));
-  const mix = (start: number, end: number) =>
-    Math.round(start + (end - start) * clampedWeight);
-
-  return `rgb(${mix(baseRgb.r, targetRgb.r)}, ${mix(baseRgb.g, targetRgb.g)}, ${mix(baseRgb.b, targetRgb.b)})`;
-}
-
 function hashString(value: string): number {
   let hash = 5381;
   for (let index = 0; index < value.length; index += 1) {
@@ -377,17 +349,18 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
   const readingCopy = tinyMode ? microSummary : profile.reading;
 
   const panelBg = theme.background;
-  const shellBg = mixColors(theme.background, '#ffffff', 0.05);
-  const shellBorder = mixColors(theme.background, '#ffffff', 0.13);
-  const headlineColor = mixColors(theme.background, '#ffffff', 0.96);
-  const bodyColor = mixColors(theme.background, '#ffffff', 0.84);
-  const mutedColor = mixColors(theme.background, '#ffffff', 0.62);
-  const subtleColor = mixColors(theme.background, '#ffffff', 0.38);
-  const surfaceColor = mixColors(theme.background, '#ffffff', 0.08);
-  const surfaceBorder = mixColors(theme.background, '#ffffff', 0.14);
-  const accentSurface = mixColors(theme.background, theme.accent, 0.18);
-  const accentBorder = mixColors(theme.background, theme.accent, 0.34);
-  const emblemGlow = mixColors(theme.accent, '#ffffff', 0.18);
+  const shellBg = inkOn(theme.background, 0.05);
+  const shellBorder = inkOn(theme.background, 0.13);
+  const headlineColor = inkOn(theme.background, 0.96);
+  const bodyColor = inkOn(theme.background, 0.84);
+  const mutedColor = inkOn(theme.background, 0.7);
+  const surfaceColor = inkOn(theme.background, 0.08);
+  const surfaceBorder = inkOn(theme.background, 0.14);
+  const accentSurface = mixColors(theme.accent, theme.background, 0.18);
+  const accentBorder = mixColors(theme.accent, theme.background, 0.34);
+  const emblemGlow = mixColors('#ffffff', theme.accent, 0.18);
+  const titleColor = tintOn(shellBg, theme.accent);
+  const toneColor = tintOn(accentSurface, theme.accent);
   const microBadgeText = showLucky ? `#${profile.luckyNumber}` : toneLabel;
 
   return (
@@ -396,7 +369,7 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
       className="h-full w-full overflow-hidden rounded-[22px]"
       style={{
         backgroundColor: panelBg,
-        backgroundImage: `radial-gradient(circle at 82% 14%, ${mixColors(theme.background, theme.accent, 0.28)} 0%, transparent 24%), linear-gradient(145deg, ${mixColors(theme.background, theme.primary, 0.48)}, ${theme.background} 72%)`,
+        backgroundImage: `radial-gradient(circle at 82% 14%, ${mixColors(theme.accent, theme.background, 0.28)} 0%, transparent 24%), linear-gradient(145deg, ${mixColors(theme.primary, theme.background, 0.48)}, ${theme.background} 72%)`,
       }}
     >
       <div
@@ -413,9 +386,9 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
           style={{
             borderRadius: shellRadius,
             border: `1px solid ${shellBorder}`,
-            background: `linear-gradient(180deg, ${shellBg}, ${mixColors(theme.background, '#000000', 0.04)})`,
+            background: `linear-gradient(180deg, ${shellBg}, ${mixColors('#000000', theme.background, 0.04)})`,
             padding: `${shellPadY}px ${shellPadX}px`,
-            boxShadow: `inset 0 1px 0 ${mixColors(theme.background, '#ffffff', 0.1)}`,
+            boxShadow: `inset 0 1px 0 ${inkOn(theme.background, 0.1)}`,
           }}
         >
           {tinyMode ? (
@@ -442,7 +415,7 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
                       <div
                         style={{
                           fontSize: headerTitleSize,
-                          color: theme.accent,
+                          color: titleColor,
                           textTransform: 'uppercase',
                           letterSpacing: '0.16em',
                           fontWeight: 700,
@@ -474,7 +447,7 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
 
                 <div
                   style={{
-                    ...pillStyle(accentSurface, accentBorder, theme.accent, badgeFontSize),
+                    ...pillStyle(accentSurface, accentBorder, toneColor, badgeFontSize),
                     fontWeight: 700,
                     whiteSpace: 'nowrap',
                   }}
@@ -534,7 +507,7 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
                   <div
                     style={{
                       fontSize: headerTitleSize,
-                      color: theme.accent,
+                      color: titleColor,
                       textTransform: 'uppercase',
                       letterSpacing: '0.18em',
                       fontWeight: 700,
@@ -562,7 +535,7 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
 
                 <div
                   style={{
-                    ...pillStyle(accentSurface, accentBorder, theme.accent, badgeFontSize),
+                    ...pillStyle(accentSurface, accentBorder, toneColor, badgeFontSize),
                     fontWeight: 700,
                     whiteSpace: 'nowrap',
                   }}
@@ -579,7 +552,7 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
                       style={{
                         width: clamp(frameHeight * 0.34, 52, 70),
                         minHeight: cueGlyphSize + 10,
-                        background: `linear-gradient(180deg, ${accentSurface}, ${mixColors(theme.background, '#000000', 0.08)})`,
+                        background: `linear-gradient(180deg, ${accentSurface}, ${mixColors('#000000', theme.background, 0.08)})`,
                         border: `1px solid ${accentBorder}`,
                         boxShadow: `0 0 22px ${emblemGlow}`,
                         color: headlineColor,
@@ -631,7 +604,7 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
                           className="shrink-0"
                           style={{
                             fontSize: statLabelSize,
-                            color: subtleColor,
+                            color: mutedColor,
                             textTransform: 'uppercase',
                             letterSpacing: '0.12em',
                           }}
@@ -662,7 +635,7 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
                   <div
                     style={{
                       fontSize: headerTitleSize,
-                      color: theme.accent,
+                      color: titleColor,
                       textTransform: 'uppercase',
                       letterSpacing: '0.18em',
                       fontWeight: 700,
@@ -690,7 +663,7 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
 
                 <div
                   style={{
-                    ...pillStyle(accentSurface, accentBorder, theme.accent, badgeFontSize),
+                    ...pillStyle(accentSurface, accentBorder, toneColor, badgeFontSize),
                     fontWeight: 700,
                     whiteSpace: 'nowrap',
                   }}
@@ -712,7 +685,7 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
                     className="shrink-0 rounded-[18px]"
                     style={{
                       width: stackedBody ? '100%' : clamp(frameWidth * 0.28, 92, 132),
-                      background: `linear-gradient(180deg, ${accentSurface}, ${mixColors(theme.background, '#000000', 0.08)})`,
+                      background: `linear-gradient(180deg, ${accentSurface}, ${mixColors('#000000', theme.background, 0.08)})`,
                       border: `1px solid ${accentBorder}`,
                       boxShadow: `0 0 28px ${emblemGlow}`,
                       padding: clamp(frameWidth * 0.03, 10, 14),
@@ -728,7 +701,7 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
                         width: stackedBody ? clamp(frameHeight * 0.3, 54, 70) : '100%',
                         minWidth: stackedBody ? clamp(frameHeight * 0.3, 54, 70) : undefined,
                         height: stackedBody ? clamp(frameHeight * 0.3, 54, 70) : clamp(frameHeight * 0.3, 58, 82),
-                        background: mixColors(theme.background, '#ffffff', 0.08),
+                        background: inkOn(theme.background, 0.08),
                         color: headlineColor,
                         fontSize: cueGlyphSize,
                         lineHeight: 1,
@@ -741,7 +714,7 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
                       <div
                         style={{
                           fontSize: cueLabelSize,
-                          color: subtleColor,
+                          color: mutedColor,
                           textTransform: 'uppercase',
                           letterSpacing: '0.14em',
                         }}
@@ -817,7 +790,7 @@ export default function Horoscope({ config, theme }: WidgetComponentProps) {
                       <div
                         style={{
                           fontSize: statLabelSize,
-                          color: subtleColor,
+                          color: mutedColor,
                           textTransform: 'uppercase',
                           letterSpacing: '0.12em',
                         }}

@@ -2,7 +2,7 @@
 import { DemoBadge } from '@firstform/campus-hub-widgets-shared';
 import { useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
 import { useEffect, useState, useMemo } from 'react';
-import { WidgetComponentProps, useFitScale } from '@firstform/campus-hub-widget-sdk';
+import { DARK_SURFACE, WidgetComponentProps, inkStyle, useFitScale } from '@firstform/campus-hub-widget-sdk';
 import { AppIcon } from '@firstform/campus-hub-widget-sdk';
 
 interface GoogleSheetsConfig {
@@ -57,17 +57,17 @@ function GoogleSheetsDemo({
           transformOrigin: 'center',
         }}
       >
-      <div className="flex h-full flex-col overflow-hidden rounded-[24px] border border-emerald-900/15 bg-white shadow-2xl">
+      <div className="flex h-full flex-col overflow-hidden rounded-[24px] border border-emerald-900/15 bg-[#fff] shadow-2xl">
         {showTitle && title ? (
           <div
             className="px-4 py-2 text-sm font-semibold text-white"
-            style={{ backgroundColor: theme.primary }}
+            style={{ ...inkStyle(theme.primary), backgroundColor: theme.primary }}
           >
             {title}
           </div>
         ) : null}
 
-        <div className="flex items-center gap-3 border-b border-emerald-100 bg-emerald-600 px-4 py-2 text-white">
+        <div className="flex items-center gap-3 border-b border-emerald-100 bg-emerald-700 px-4 py-2 text-white" style={DARK_SURFACE}>
           <AppIcon name="brandGoogleSheets" className="h-4 w-4" />
           <div className="text-sm font-semibold">Admissions Dashboard</div>
           <div className="ml-auto text-[11px] font-medium text-emerald-100">
@@ -84,12 +84,12 @@ function GoogleSheetsDemo({
             }}
           >
             <div
-              className="mb-3 grid overflow-hidden rounded-2xl border border-slate-200 bg-white text-[12px] shadow-sm"
+              className="mb-3 grid overflow-hidden rounded-2xl border border-slate-200 bg-[#fff] text-[12px] shadow-sm"
               style={{
                 gridTemplateColumns: '56px repeat(5, minmax(0, 1fr))',
               }}
             >
-              <div className="border-r border-slate-200 bg-slate-50 px-3 py-2 font-semibold text-slate-400">
+              <div className="border-r border-slate-200 bg-slate-50 px-3 py-2 font-semibold text-slate-500">
                 #
               </div>
               {DEMO_SHEET_COLUMNS.map((column) => (
@@ -103,7 +103,7 @@ function GoogleSheetsDemo({
 
               {DEMO_SHEET_ROWS.map((row, rowIndex) => (
                 <div key={row[0]} className="contents">
-                  <div className="border-r border-t border-slate-200 bg-slate-50 px-3 py-2 font-medium text-slate-400">
+                  <div className="border-r border-t border-slate-200 bg-slate-50 px-3 py-2 font-medium text-slate-500">
                     {rowIndex + 2}
                   </div>
                   {row.map((cell, cellIndex) => (
@@ -122,8 +122,8 @@ function GoogleSheetsDemo({
               className="grid gap-3"
               style={{ gridTemplateColumns: '1.2fr 0.8fr' }}
             >
-              <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+              <div className="rounded-2xl border border-slate-200 bg-[#fff] p-3 shadow-sm">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
                   Conversion Trend
                 </div>
                 <div className="mt-3 flex h-16 items-end gap-2">
@@ -143,8 +143,8 @@ function GoogleSheetsDemo({
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-400">
+              <div className="rounded-2xl border border-slate-200 bg-[#fff] p-3 shadow-sm">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-slate-500">
                   Totals
                 </div>
                 <div className="mt-3 space-y-2 text-sm">
@@ -274,7 +274,7 @@ export default function GoogleSheetsWidget({ config, theme }: WidgetComponentPro
       >
         <AppIcon name="table" className="w-9 h-9 mb-3 text-white/70" />
         <span className="text-white/70 text-sm">No Google Sheet configured</span>
-        <span className="text-white/50 text-xs mt-1">Publish your sheet to the web and paste the URL</span>
+        <span className="text-white/70 text-xs mt-1">Publish your sheet to the web and paste the URL</span>
       </div>
     );
   }
@@ -283,8 +283,8 @@ export default function GoogleSheetsWidget({ config, theme }: WidgetComponentPro
     <div className="h-full w-full flex flex-col overflow-hidden">
       {showTitle && title && (
         <div
-          className="px-4 py-2 text-sm font-semibold shrink-0"
-          style={{ backgroundColor: theme.primary, color: '#ffffff' }}
+          className="px-4 py-2 text-sm font-semibold shrink-0 text-white"
+          style={{ ...inkStyle(theme.primary), backgroundColor: theme.primary }}
         >
           {title}
         </div>

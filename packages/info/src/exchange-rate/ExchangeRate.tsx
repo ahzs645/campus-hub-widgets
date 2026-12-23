@@ -1,7 +1,8 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
-import { WidgetComponentProps, Skeleton, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
+import { WidgetComponentProps, Skeleton, mixColors, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
 import { useFitScale } from '@firstform/campus-hub-widget-sdk';
+import { inkOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 interface ExchangeRateConfig {
   apiUrl?: string;
@@ -26,36 +27,6 @@ function timeoutSignal(ms: number): AbortSignal | undefined {
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
-}
-
-function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
-  const normalized = hex.trim().replace('#', '');
-  const expanded =
-    normalized.length === 3
-      ? normalized.split('').map((char) => char + char).join('')
-      : normalized;
-
-  if (!/^[0-9a-fA-F]{6}$/.test(expanded)) return null;
-
-  const value = Number.parseInt(expanded, 16);
-  return {
-    r: (value >> 16) & 255,
-    g: (value >> 8) & 255,
-    b: value & 255,
-  };
-}
-
-function mixColors(base: string, target: string, weight: number): string {
-  const baseRgb = hexToRgb(base);
-  const targetRgb = hexToRgb(target);
-
-  if (!baseRgb || !targetRgb) return target;
-
-  const clampedWeight = Math.max(0, Math.min(1, weight));
-  const mix = (start: number, end: number) =>
-    Math.round(start + (end - start) * clampedWeight);
-
-  return `rgb(${mix(baseRgb.r, targetRgb.r)}, ${mix(baseRgb.g, targetRgb.g)}, ${mix(baseRgb.b, targetRgb.b)})`;
 }
 
 export default function ExchangeRate({ config, theme }: WidgetComponentProps) {
@@ -138,17 +109,19 @@ export default function ExchangeRate({ config, theme }: WidgetComponentProps) {
   const rate = rates?.[targetCurrency];
   const convertedAmount = rate != null ? (amount * rate).toFixed(2) : '—';
   const panelBg = theme.background;
-  const shellBg = mixColors(theme.background, '#ffffff', 0.05);
-  const headlineColor = mixColors(theme.background, '#ffffff', 0.96);
-  const mutedColor = mixColors(theme.background, '#ffffff', 0.67);
-  const subtleColor = mixColors(theme.background, '#ffffff', 0.36);
-  const fromPillBg = mixColors(theme.background, '#000000', 0.45);
-  const fromBadgeBg = mixColors(theme.background, '#ffffff', 0.08);
-  const resultCardBg = mixColors(theme.background, '#ffffff', 0.08);
-  const resultCardBorder = mixColors(theme.accent, '#ffffff', 0.28);
+  const isDark = inkOn(theme.background) === '#ffffff';
+  const shellBg = inkOn(theme.background, 0.05);
+  const headlineColor = inkOn(theme.background, 0.96);
+  const mutedColor = inkOn(theme.background, 0.72);
+  const idleDotColor = inkOn(theme.background, 0.36);
+  // Black at the dark look's strength would be a grey slab on a light card.
+  const fromPillBg = mixColors('#000000', theme.background, isDark ? 0.45 : 0.1);
+  const fromBadgeBg = isDark ? inkOn(theme.background, 0.08) : theme.background;
+  const resultCardBg = inkOn(theme.background, 0.08);
+  const resultCardBorder = mixColors(inkOn(theme.background), theme.accent, 0.28);
   const resultCardText = headlineColor;
-  const resultCardMuted = theme.accent;
-  const targetBadgeBg = mixColors(theme.background, '#000000', 0.15);
+  const resultCardMuted = tintOn(resultCardBg, theme.accent);
+  const targetBadgeBg = mixColors('#000000', theme.background, isDark ? 0.15 : 0.1);
   const frameWidth = Math.max(containerWidth || DESIGN_W, 180);
   const frameHeight = Math.max(containerHeight || DESIGN_H, 60);
   const shortMode = frameHeight < 160;
@@ -239,12 +212,12 @@ export default function ExchangeRate({ config, theme }: WidgetComponentProps) {
           {error && !rates ? (
             <div
               className="flex-1 flex items-center justify-center"
-              style={{ color: theme.accent, fontSize: pillLabelSize }}
+              style={{ color: tintOn(shellBg, theme.accent), fontSize: pillLabelSize }}
             >
               Unable to load rates
             </div>
           ) : !rates ? (
-            <Skeleton width="w-full" height="h-full" rounded="rounded-2xl" className="flex-1" />
+            <Skeleton theme={isDark ? undefined : theme} width="w-full" height="h-full" rounded="rounded-2xl" className="flex-1" />
           ) : (
             <div className="flex-1 flex flex-col justify-between min-h-0">
               <div
@@ -271,7 +244,7 @@ export default function ExchangeRate({ config, theme }: WidgetComponentProps) {
                     <span
                       style={{
                         fontSize: pillLabelSize,
-                        color: subtleColor,
+                        color: mutedColor,
                         fontWeight: 700,
                         letterSpacing: 1,
                         textTransform: 'uppercase',
@@ -362,7 +335,7 @@ export default function ExchangeRate({ config, theme }: WidgetComponentProps) {
                     <span
                       style={{
                         fontSize: pillLabelSize,
-                        color: subtleColor,
+                        color: mutedColor,
                         fontWeight: 700,
                         letterSpacing: 1,
                         textTransform: 'uppercase',
@@ -399,7 +372,7 @@ export default function ExchangeRate({ config, theme }: WidgetComponentProps) {
                         width: i === currentIndex ? clamp(frameWidth * 0.035, 9, 12) : clamp(frameWidth * 0.015, 4, 5),
                         height: clamp(frameHeight * 0.05, 3, 4),
                         borderRadius: 999,
-                        backgroundColor: i === currentIndex ? theme.accent : subtleColor,
+                        backgroundColor: i === currentIndex ? theme.accent : idleDotColor,
                         transition: 'all 0.3s ease',
                       }}
                     />

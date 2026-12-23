@@ -4,7 +4,7 @@ import { WidgetComponentProps, useWidgetPreview } from '@firstform/campus-hub-wi
 import { fetchJsonWithCache, buildCacheKey } from '@firstform/campus-hub-widget-sdk';
 import { useAdaptiveFitScale, ThemedContainer, IconText } from '@firstform/campus-hub-widget-sdk';
 import { AppIcon } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 import { withFetchTimeout } from '../fetch-timeout';
 
 interface SunriseSunsetConfig {
@@ -146,14 +146,14 @@ const SunArc = ({
         y1={baseY}
         x2={cx + rx + 5}
         y2={baseY}
-        stroke="rgba(255,255,255,0.15)"
+        stroke="color-mix(in srgb, var(--widget-ink) 15%, transparent)"
         strokeWidth={1}
       />
       {/* Arc path */}
       <path
         d={arcPath}
         fill="none"
-        stroke="rgba(255,255,255,0.2)"
+        stroke="color-mix(in srgb, var(--widget-ink) 20%, transparent)"
         strokeWidth={1.5}
         strokeDasharray="4 4"
       />
@@ -176,10 +176,10 @@ const SunArc = ({
         </>
       )}
       {/* Sunrise / Sunset labels */}
-      <text x={cx - rx} y={baseY - 8} textAnchor="middle" fill="rgba(255,255,255,0.5)" fontSize={10}>
+      <text x={cx - rx} y={baseY - 8} textAnchor="middle" fill="color-mix(in srgb, var(--widget-ink) 80%, transparent)" fontSize={10}>
         ↑
       </text>
-      <text x={cx + rx} y={baseY - 8} textAnchor="middle" fill="rgba(255,255,255,0.5)" fontSize={10}>
+      <text x={cx + rx} y={baseY - 8} textAnchor="middle" fill="color-mix(in srgb, var(--widget-ink) 80%, transparent)" fontSize={10}>
         ↓
       </text>
     </svg>
@@ -205,6 +205,8 @@ const buildMockData = (): SunData => {
 
 export default function SunsetSunrise({ config, theme }: WidgetComponentProps) {
   const cfg = config as SunriseSunsetConfig | undefined;
+  const surface = layerOn(theme, theme.primary, '20');
+  const accent = tintOn(surface, theme.accent);
   const preview = useWidgetPreview();
   const lat = cfg?.latitude ?? 48.8566;
   const lng = cfg?.longitude ?? 2.3522;
@@ -371,7 +373,7 @@ export default function SunsetSunrise({ config, theme }: WidgetComponentProps) {
         {error ? (
           <SourceUnavailable label="Sun times" detail={error} compact={compact} />
         ) : (
-          <div className="text-sm text-white/50">Loading sun times…</div>
+          <div className="text-sm text-white/70">Loading sun times…</div>
         )}
       </ThemedContainer>
     );
@@ -393,19 +395,19 @@ export default function SunsetSunrise({ config, theme }: WidgetComponentProps) {
       >
         {/* Location */}
         <div
-          className="font-medium opacity-70"
-          style={{ color: theme.accent, fontSize: titleSize, lineHeight: 1.05 }}
+          className="font-medium"
+          style={{ color: accent, fontSize: titleSize, lineHeight: 1.05 }}
         >
           {locationName}
-          {zone && <span className="text-white/50"> · {zone}</span>}
+          {zone && <span className="text-white/70"> · {zone}</span>}
           {isDemo && (
-            <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/50 align-middle">Demo</span>
+            <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/70 align-middle">Demo</span>
           )}
         </div>
 
         {/* Status line */}
         <div
-          className="text-white/60"
+          className="text-white/80"
           style={{ fontSize: statusSize, lineHeight: 1.08, maxWidth: '100%' }}
         >
           {timeUntil}
@@ -428,7 +430,7 @@ export default function SunsetSunrise({ config, theme }: WidgetComponentProps) {
           style={{ gap: timesGap }}
         >
           <div className="flex flex-col items-center">
-            <IconText icon={<AppIcon name="sunrise" className="w-5 h-5 text-amber-400" />} gap="1.5">
+            <IconText icon={<span className="flex" style={{ color: tintOn(surface, '#fbbf24', 3) }}><AppIcon name="sunrise" className="w-5 h-5" /></span>} gap="1.5">
               <span className="font-medium text-white/80" style={{ fontSize: labelSize, lineHeight: 1.1 }}>
                 Sunrise
               </span>
@@ -438,7 +440,7 @@ export default function SunsetSunrise({ config, theme }: WidgetComponentProps) {
             </span>
           </div>
           <div className="flex flex-col items-center">
-            <IconText icon={<AppIcon name="sunset" className="w-5 h-5 text-orange-400" />} gap="1.5">
+            <IconText icon={<span className="flex" style={{ color: tintOn(surface, '#fb923c', 3) }}><AppIcon name="sunset" className="w-5 h-5" /></span>} gap="1.5">
               <span className="font-medium text-white/80" style={{ fontSize: labelSize, lineHeight: 1.1 }}>
                 Sunset
               </span>
@@ -452,7 +454,7 @@ export default function SunsetSunrise({ config, theme }: WidgetComponentProps) {
         {/* Details */}
         {showDetails && compact && (
           <div
-            className="flex w-full justify-center text-white/55"
+            className="flex w-full justify-center text-white/70"
             style={{ fontSize: primaryMetaSize, lineHeight: 1.15 }}
           >
             <IconText icon={<AppIcon name="clock" className="w-3.5 h-3.5" />} gap="1.5">
@@ -463,7 +465,7 @@ export default function SunsetSunrise({ config, theme }: WidgetComponentProps) {
 
         {showCompactDetails && (
           <div
-            className="flex w-full flex-wrap justify-center text-white/50"
+            className="flex w-full flex-wrap justify-center text-white/70"
             style={{ columnGap: detailGapX, rowGap: detailGapY, fontSize: metaSize, lineHeight: 1.15 }}
           >
             <IconText icon={<AppIcon name="clock" className="w-3.5 h-3.5" />} gap="1.5">
@@ -483,7 +485,7 @@ export default function SunsetSunrise({ config, theme }: WidgetComponentProps) {
         {/* Twilight */}
         {showCompactDetails && (
           <div
-            className="flex w-full justify-center text-white/35"
+            className="flex w-full justify-center text-white/70"
             style={{ fontSize: twilightSize, lineHeight: 1.1 }}
           >
             <span className="max-w-full text-center">
@@ -493,7 +495,7 @@ export default function SunsetSunrise({ config, theme }: WidgetComponentProps) {
         )}
 
         {error && (
-          <div className="mt-2 text-sm text-red-400 truncate">{error}</div>
+          <div className="mt-2 text-sm truncate" style={{ color: tintOn(surface, '#f87171') }}>{error}</div>
         )}
       </div>
     </ThemedContainer>

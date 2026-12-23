@@ -1,5 +1,5 @@
 'use client';
-import { DemoBadge, SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { DemoBadge, SourceUnavailable, tintOn } from '@firstform/campus-hub-widgets-shared';
 import { useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { WidgetComponentProps } from '@firstform/campus-hub-widget-sdk';
@@ -240,7 +240,7 @@ export default function SimpleTable({ config, theme }: WidgetComponentProps) {
         )}
 
         {error && (
-          <div className="text-sm text-red-400 mb-2 px-1">{error}</div>
+          <div className="text-sm mb-2 px-1" style={{ color: tintOn(theme.background, '#ff6467') }}>{error}</div>
         )}
 
         {/* Table */}
@@ -292,7 +292,7 @@ export default function SimpleTable({ config, theme }: WidgetComponentProps) {
 
         {/* Source indicator */}
         {!csvUrl && source === 'url' && (
-          <div className="mt-2 text-right text-white/30" style={{ fontSize: sourceSize }}>
+          <div className="mt-2 text-right text-white/70" style={{ fontSize: sourceSize }}>
             Demo data
           </div>
         )}

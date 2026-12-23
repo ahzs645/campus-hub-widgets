@@ -2,6 +2,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { WidgetComponentProps, DarkContainer } from '@firstform/campus-hub-widget-sdk';
 import { useAdaptiveFitScale } from '@firstform/campus-hub-widget-sdk';
+import { inkOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 interface CoinDiceConfig {
   mode?: 'coin' | 'dice' | 'both';
@@ -13,42 +14,6 @@ interface HistoryEntry {
   type: 'coin' | 'dice';
   value: number;
   timestamp: number;
-}
-
-function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
-  const normalized = hex.trim().replace('#', '');
-  const expanded =
-    normalized.length === 3
-      ? normalized.split('').map((char) => char + char).join('')
-      : normalized;
-
-  if (!/^[0-9a-fA-F]{6}$/.test(expanded)) return null;
-
-  const value = Number.parseInt(expanded, 16);
-  return {
-    r: (value >> 16) & 255,
-    g: (value >> 8) & 255,
-    b: value & 255,
-  };
-}
-
-function mixColors(base: string, target: string, weight: number): string {
-  const baseRgb = hexToRgb(base);
-  const targetRgb = hexToRgb(target);
-
-  if (!baseRgb || !targetRgb) return target;
-
-  const clampedWeight = Math.max(0, Math.min(1, weight));
-  const mix = (start: number, end: number) =>
-    Math.round(start + (end - start) * clampedWeight);
-
-  return `rgb(${mix(baseRgb.r, targetRgb.r)}, ${mix(baseRgb.g, targetRgb.g)}, ${mix(baseRgb.b, targetRgb.b)})`;
-}
-
-function withAlpha(hex: string, alpha: number): string {
-  const rgb = hexToRgb(hex);
-  if (!rgb) return hex;
-  return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${Math.max(0, Math.min(1, alpha))})`;
 }
 
 function getDayKey(): string {
@@ -134,14 +99,15 @@ export default function CoinDice({ config, theme }: WidgetComponentProps) {
   const iconSize = isLandscape ? Math.min(64, ACTUAL_H * 0.35) : Math.min(72, DESIGN_W * 0.28);
   const iconFontSize = iconSize * 0.4;
   const barHeight = isLandscape ? Math.max(30, ACTUAL_H * 0.2) : 40;
-  const headlineColor = mixColors(theme.background, '#ffffff', 0.9);
-  const mutedColor = mixColors(theme.background, '#ffffff', 0.56);
-  const subtleColor = mixColors(theme.background, '#ffffff', 0.34);
-  const surfaceColor = mixColors(theme.background, '#ffffff', 0.08);
-  const headsColor = theme.accent;
-  const tailsColor = mixColors(theme.background, '#ffffff', 0.55);
-  const accentGlow = withAlpha(theme.accent, 0.24);
-  const neutralGlow = withAlpha(theme.primary, 0.24);
+  const headlineColor = inkOn(theme.background, 0.9);
+  const mutedColor = inkOn(theme.background, 0.72);
+  const subtleColor = inkOn(theme.background, 0.72);
+  const surfaceColor = inkOn(theme.background, 0.08);
+  const accent = tintOn(surfaceColor, theme.accent);
+  const headsColor = accent;
+  const tailsColor = inkOn(theme.background, 0.55);
+  const accentGlow = `${theme.accent}3d`;
+  const neutralGlow = `${theme.primary}3d`;
 
   return (
     <DarkContainer ref={containerRef} bg={theme.background}>
@@ -158,7 +124,7 @@ export default function CoinDice({ config, theme }: WidgetComponentProps) {
         <div className="flex items-center justify-between mb-2 shrink-0">
           <span
             style={{
-              color: theme.accent,
+              color: accent,
               fontFamily: 'monospace',
               fontSize: '0.6rem',
               fontWeight: 700,
@@ -212,7 +178,7 @@ export default function CoinDice({ config, theme }: WidgetComponentProps) {
                     style={{
                       width: iconSize, height: iconSize, fontSize: iconFontSize,
                       backgroundColor: surfaceColor,
-                      color: theme.accent,
+                      color: accent,
                       border: `2px solid ${theme.accent}60`,
                       transform: animating ? 'rotate(360deg) scale(0.8)' : 'rotate(0deg) scale(1)',
                       transition: 'transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
@@ -296,7 +262,7 @@ export default function CoinDice({ config, theme }: WidgetComponentProps) {
                     style={{
                       width: iconSize, height: iconSize, fontSize: iconFontSize,
                       backgroundColor: surfaceColor,
-                      color: theme.accent,
+                      color: accent,
                       border: `2px solid ${theme.accent}60`,
                       transform: animating ? 'rotate(360deg) scale(0.8)' : 'rotate(0deg) scale(1)',
                       transition: 'transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94)',

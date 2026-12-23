@@ -4,3 +4,4 @@ export { default as SourceUnavailable, type SourceUnavailableProps } from './Sou
 
 export { createDemoImage, DemoBadge } from './demo';
 export { contrastRatio, readableText } from './contrast';
+export { fadedInk, inkOn, layerOn, tintOn } from './tone';

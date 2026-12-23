@@ -173,7 +173,7 @@ export default function NothingGlyph({ config }: WidgetComponentProps) {
           }}
         />
       </div>
-      <div className="text-[10px] text-gray-500 pb-1 text-center">
+      <div className="text-[10px] text-gray-400 pb-1 text-center">
         {modeMeta.name}
       </div>
     </DarkContainer>

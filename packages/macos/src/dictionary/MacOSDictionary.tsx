@@ -149,7 +149,7 @@ export default function MacOSDictionary({ config }: WidgetComponentProps) {
             style={{
               fontSize: 11,
               fontWeight: tab === 'definitions' ? 700 : 400,
-              color: tab === 'definitions' ? '#FFF' : 'rgba(255,255,255,0.55)',
+              color: tab === 'definitions' ? '#FFF' : 'rgba(255,255,255,0.85)',
               background: 'none',
               border: 'none',
               cursor: 'pointer',
@@ -176,7 +176,7 @@ export default function MacOSDictionary({ config }: WidgetComponentProps) {
             style={{
               fontSize: 11,
               fontWeight: tab === 'synonyms' ? 700 : 400,
-              color: tab === 'synonyms' ? '#FFF' : 'rgba(255,255,255,0.55)',
+              color: tab === 'synonyms' ? '#FFF' : 'rgba(255,255,255,0.85)',
               background: 'none',
               border: 'none',
               cursor: 'pointer',
@@ -203,7 +203,7 @@ export default function MacOSDictionary({ config }: WidgetComponentProps) {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search a word"
-            className="flex-1 bg-transparent outline-none"
+            className="flex-1 bg-transparent outline-none placeholder:text-[#ffffffcc]"
             style={{
               color: '#FFF',
               caretColor: 'rgba(255,255,255,0.7)',
@@ -225,7 +225,7 @@ export default function MacOSDictionary({ config }: WidgetComponentProps) {
         {loading ? (
           <div
             className="flex items-center justify-center py-6"
-            style={{ color: '#9E9585', fontSize: 11, fontFamily: serifFont }}
+            style={{ color: '#6F6656', fontSize: 11, fontFamily: serifFont }}
           >
             Looking up "{query}"…
           </div>
@@ -233,7 +233,7 @@ export default function MacOSDictionary({ config }: WidgetComponentProps) {
           <div
             className="flex items-center justify-center py-6 text-center"
             style={{
-              color: '#9E9585',
+              color: '#6F6656',
               fontSize: 11,
               fontFamily: serifFont,
               fontStyle: 'italic',
@@ -245,7 +245,7 @@ export default function MacOSDictionary({ config }: WidgetComponentProps) {
           <div
             className="flex items-center justify-center py-8 text-center"
             style={{
-              color: '#B5AA98',
+              color: '#6F6656',
               fontSize: 12,
               fontFamily: serifFont,
               fontStyle: 'italic',
@@ -270,7 +270,7 @@ export default function MacOSDictionary({ config }: WidgetComponentProps) {
                 <span
                   style={{
                     fontSize: 12,
-                    color: '#8C7E6A',
+                    color: '#6B5D4D',
                     marginLeft: 8,
                     fontWeight: 400,
                   }}
@@ -305,7 +305,7 @@ export default function MacOSDictionary({ config }: WidgetComponentProps) {
                         paddingLeft: 10,
                       }}
                     >
-                      <span style={{ color: '#9E9585', marginRight: 4, fontSize: 11 }}>
+                      <span style={{ color: '#6F6656', marginRight: 4, fontSize: 11 }}>
                         {index + 1}.
                       </span>
                       {definition.definition}

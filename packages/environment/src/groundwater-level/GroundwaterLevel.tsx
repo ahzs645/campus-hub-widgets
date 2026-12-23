@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { WidgetComponentProps, useWidgetPreview } from '@firstform/campus-hub-widget-sdk';
 import { buildCacheKey, buildProxyUrl, fetchJsonWithCache } from '@firstform/campus-hub-widget-sdk';
 import { useAdaptiveFitScale, ThemedContainer } from '@firstform/campus-hub-widget-sdk';
-import { SourceUnavailable } from '@firstform/campus-hub-widgets-shared';
+import { SourceUnavailable, layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 import { withFetchTimeout } from '../fetch-timeout';
 import { Sparkline } from '@ahzs645/graph-kit/react/Sparkline';
 
@@ -69,6 +69,8 @@ export default function GroundwaterLevel({
   theme,
 }: WidgetComponentProps) {
   const cfg = config as GroundwaterConfig | undefined;
+  const surface = layerOn(theme, theme.primary, '20');
+  const accent = tintOn(surface, theme.accent);
   const preview = useWidgetPreview();
   const locationId = cfg?.locationId?.trim() || 'Observation well';
   const datasetId = String(cfg?.datasetId ?? cfg?.dataSet ?? '').trim();
@@ -189,7 +191,7 @@ export default function GroundwaterLevel({
         {error ? (
           <SourceUnavailable label="Groundwater level" detail={error} />
         ) : (
-          <div className="text-sm text-white/50">Loading groundwater level…</div>
+          <div className="text-sm text-white/70">Loading groundwater level…</div>
         )}
       </ThemedContainer>
     );
@@ -236,11 +238,11 @@ export default function GroundwaterLevel({
       >
         {/* Header */}
         <div className={`flex items-center gap-2 text-sm font-medium mb-1 ${!isLandscape ? 'justify-center' : ''}`}>
-          <span className="opacity-70 truncate" style={{ color: theme.accent }}>
+          <span className="truncate" style={{ color: accent }}>
             {data.locationId} &mdash; Groundwater
           </span>
           {isDemo && (
-            <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/50">Demo</span>
+            <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-white/70">Demo</span>
           )}
         </div>
 
@@ -268,11 +270,11 @@ export default function GroundwaterLevel({
               <span className="text-3xl font-bold text-white leading-tight">
                 {levelDisplay}
               </span>
-              <span className="text-lg text-white/50">{data.unit}</span>
+              <span className="text-lg text-white/70">{data.unit}</span>
             </div>
-            <div className="text-sm text-white/50 mt-0.5">
+            <div className="text-sm text-white/70 mt-0.5">
               {data.dataSetLabel}
-              <span className="ml-2 text-white/40">{trendArrow}</span>
+              <span className="ml-2 text-white/70">{trendArrow}</span>
             </div>
           </div>
         </div>
@@ -289,7 +291,7 @@ export default function GroundwaterLevel({
               endPoint
               label={`Level over the past 7 days, ${Math.min(...historyValues).toFixed(2)} to ${Math.max(...historyValues).toFixed(2)} ${data.unit}`}
             />
-            <div className="flex justify-between text-[10px] text-white/30 mt-1">
+            <div className="flex justify-between text-[10px] text-white/70 mt-1">
               <span>7d ago</span>
               <span>Now</span>
             </div>
@@ -307,7 +309,7 @@ export default function GroundwaterLevel({
                 style={{ width: `${levelPercent}%`, backgroundColor: theme.accent }}
               />
             </div>
-            <div className="mt-1 flex justify-between text-[10px] text-white/40">
+            <div className="mt-1 flex justify-between text-[10px] text-white/70">
               <span>Recent low</span>
               <span>Recent high</span>
             </div>
@@ -316,17 +318,17 @@ export default function GroundwaterLevel({
 
         {/* Stats row */}
         {historyValues.length > 0 && (
-          <div className={`flex gap-4 text-sm text-white/60 ${!isLandscape ? 'justify-center' : ''}`}>
+          <div className={`flex gap-4 text-sm text-white/80 ${!isLandscape ? 'justify-center' : ''}`}>
             <div>
-              <span className="text-white/40 mr-1">Min</span>
+              <span className="text-white/70 mr-1">Min</span>
               {Math.min(...historyValues).toFixed(2)}
             </div>
             <div>
-              <span className="text-white/40 mr-1">Max</span>
+              <span className="text-white/70 mr-1">Max</span>
               {Math.max(...historyValues).toFixed(2)}
             </div>
             <div>
-              <span className="text-white/40 mr-1">Avg</span>
+              <span className="text-white/70 mr-1">Avg</span>
               {(
                 historyValues.reduce((a, b) => a + b, 0) / historyValues.length
               ).toFixed(2)}
@@ -336,12 +338,12 @@ export default function GroundwaterLevel({
 
         {/* Error */}
         {error && (
-          <div className="mt-2 text-sm text-red-400 truncate">{error}</div>
+          <div className="mt-2 text-sm truncate" style={{ color: tintOn(surface, '#f87171') }}>{error}</div>
         )}
 
         {/* Last updated */}
         {lastUpdated && !error && (
-          <div className="mt-auto text-sm text-white/40">
+          <div className="mt-auto text-sm text-white/70">
             Updated{' '}
             {lastUpdated.toLocaleTimeString([], {
               hour: '2-digit',
