@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { WidgetComponentProps, ThemedContainer, PillIndicator } from '@firstform/campus-hub-widget-sdk';
 import { useAdaptiveFitScale } from '@firstform/campus-hub-widget-sdk';
+import { fitUnits } from './fit';
 import { layerOn, tintOn } from '@firstform/campus-hub-widgets-shared';
 
 type UnitVisibility = 'auto' | 'show' | 'hide';
@@ -340,38 +341,32 @@ export default function Countdown({ config, theme }: WidgetComponentProps) {
   const separatorMarginTop = clamp(resolvedHeight * 0.01, 2, 8);
   const separatorSlot = separatorFontSize * 0.55 + separatorMarginX * 2;
   const expandedGap = clamp(contentWidth * 0.012, 8, 18);
-  const compactUnitWidth = useCompactLayout
-    ? clamp(
-        (contentWidth - compactGap * Math.max(units.length - 1, 0)) /
-          Math.max(units.length, 1),
-        56,
-        108
-      )
-    : undefined;
-  const unitWidth = expandedLayout
-    ? clamp(
-        (contentWidth - separatorSlot * Math.max(units.length - 1, 0) - expandedGap * Math.max(units.length - 1, 0)) /
-          Math.max(units.length, 1),
-        64,
-        120
-      )
-    : undefined;
-  const valueFontSize = expandedLayout && unitWidth
-    ? clamp(Math.min(unitWidth * 0.58, resolvedHeight * 0.28), 36, 64)
-    : clamp(
-        Math.min((compactUnitWidth ?? 72) * 0.6, resolvedHeight * 0.28),
-        34,
-        56
-      );
-  const chipPaddingX = expandedLayout && unitWidth
-    ? clamp(unitWidth * 0.12, 10, 16)
-    : clamp((compactUnitWidth ?? 72) * 0.14, 8, 14);
+  // As many rows as it takes for the digits to stay legible, but no higher than the widget.
+  const rowWidth = expandedLayout ? contentWidth : Math.min(contentWidth, 420);
+  const fitRows = (rows: number) =>
+    fitUnits({
+      lengths: units.map((unit) => String(unit.value).padStart(unit.padWidth, '0').length),
+      room: rowWidth,
+      gap: expandedLayout ? separatorSlot + expandedGap : compactGap,
+      widest: expandedLayout ? 120 : 108,
+      tallest: Math.min(
+        expandedLayout ? 64 : 56,
+        resolvedHeight * 0.28,
+        ((resolvedHeight * 0.68) / rows - compactGap) / 1.7,
+      ),
+      perRow: Math.ceil(units.length / rows),
+    });
+  let sizes = fitRows(1);
+  for (let rows = 2; !expandedLayout && sizes.fontSize < 34 && rows <= units.length; rows++) {
+    const next = fitRows(rows);
+    if (next.fontSize <= sizes.fontSize) break;
+    sizes = next;
+  }
+  const { fontSize: valueFontSize, paddingX: chipPaddingX } = sizes;
   const chipPaddingY = expandedLayout
     ? clamp(valueFontSize * 0.2, 7, 14)
     : clamp(valueFontSize * 0.18, 6, 12);
-  const chipRadius = expandedLayout && unitWidth
-    ? clamp(unitWidth * 0.14, 10, 18)
-    : clamp((compactUnitWidth ?? 72) * 0.16, 8, 16);
+  const chipRadius = clamp(valueFontSize * 0.26, 6, 18);
   const labelFontSize = expandedLayout
     ? clamp(valueFontSize * 0.27, 11, 16)
     : clamp(valueFontSize * 0.24, 11, 15);
@@ -440,7 +435,7 @@ export default function Countdown({ config, theme }: WidgetComponentProps) {
                 ? {
                     columnGap: compactGap,
                     rowGap: compactGap,
-                    maxWidth: Math.min(contentWidth, 420),
+                    maxWidth: rowWidth,
                   }
                 : {
                     gap: expandedGap,
@@ -469,7 +464,7 @@ export default function Countdown({ config, theme }: WidgetComponentProps) {
                   label={unit.label}
                   padWidth={unit.padWidth}
                   accent={accent}
-                  width={expandedLayout ? unitWidth : compactUnitWidth}
+                  width={sizes.widths[i]}
                   valueFontSize={valueFontSize}
                   labelFontSize={labelFontSize}
                   chipPaddingX={chipPaddingX}

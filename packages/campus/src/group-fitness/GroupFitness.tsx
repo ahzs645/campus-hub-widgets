@@ -340,7 +340,8 @@ export default function GroupFitness({
                       </div>
 
                       <div className="min-w-0">
-                        <div className="truncate text-[14px] text-white/85">{row.time || 'TBA'}</div>
+                        {/* A time without its end is of no use, so a narrow column has it on two lines. */}
+                        <div className="text-[14px] text-white/85">{row.time || 'TBA'}</div>
                         {row.note && (
                           <div className="mt-0.5 truncate text-[11px] italic text-white/70">{row.note}</div>
                         )}
